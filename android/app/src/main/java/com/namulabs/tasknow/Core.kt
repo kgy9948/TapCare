@@ -1,0 +1,98 @@
+package com.namulabs.tasknow
+
+import android.app.Application
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.SharedPreferences
+import android.net.Uri
+import android.provider.Settings
+import android.widget.Toast
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.concurrent.Executors
+
+const val PKG = "com.namulabs.tasknow"
+const val EMAIL = "kgy9948@naver.com"
+const val X_URL = "https://x.com/daenamu_Labs"
+const val DONATE_URL = "https://kgy9948.github.io/#support"
+const val SITE_URL = "https://kgy9948.github.io/TaskNow/"
+const val GITHUB_URL = "https://github.com/kgy9948/TaskNow"
+const val ADB_GRANT = "adb shell pm grant $PKG android.permission.DUMP"
+
+class App : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        Prefs.init(this)
+        Hub.ctx = applicationContext
+        SampleJob.schedule(this)
+        // 앱이 살아 있는 동안엔 화면 켜짐/꺼짐 · 충전기 연결 순간도 기록 (그래프 정확도)
+        val f = IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_ON); addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_POWER_CONNECTED); addAction(Intent.ACTION_POWER_DISCONNECTED)
+        }
+        registerReceiver(object : BroadcastReceiver() {
+            override fun onReceive(c: Context, i: Intent) { bg.execute { Samples.record(c) } }
+        }, f)
+        bg.execute { Samples.record(this); Trash.purgeOld(this) }
+    }
+    companion object { val bg = Executors.newSingleThreadExecutor() }
+}
+
+object Prefs {
+    private lateinit var sp: SharedPreferences
+    var theme by mutableStateOf("auto")          // auto · light · dark
+    var sampleMin by mutableIntStateOf(15)      // 배터리 기록 간격 (0 = 끔)
+    var useTrash by mutableStateOf(true)        // 지울 때 휴지통으로
+    var cleanSystem by mutableStateOf(false)    // 메모리 정리에 시스템 앱 포함
+    fun init(c: Context) {
+        sp = c.getSharedPreferences("tasknow", Context.MODE_PRIVATE)
+        theme = sp.getString("theme", "auto")!!; sampleMin = sp.getInt("sampleMin", 15)
+        useTrash = sp.getBoolean("useTrash", true); cleanSystem = sp.getBoolean("cleanSystem", false)
+    }
+    fun save() = sp.edit().putString("theme", theme).putInt("sampleMin", sampleMin)
+        .putBoolean("useTrash", useTrash).putBoolean("cleanSystem", cleanSystem).apply()
+}
+
+// ---------- 표시 형식 ----------
+fun fmtBytes(b: Long): String {
+    if (b < 1024) return "$b B"
+    val u = arrayOf("KB", "MB", "GB", "TB"); var v = b / 1024.0; var i = 0
+    while (v >= 1024 && i < u.size - 1) { v /= 1024; i++ }
+    return when { v >= 100 -> "%.0f %s".format(v, u[i]); v >= 10 -> "%.1f %s".format(v, u[i]); else -> "%.2f %s".format(v, u[i]) }
+}
+fun fmtDur(ms: Long): String {
+    val s = ms / 1000; val m = s / 60; val h = m / 60; val d = h / 24
+    return when { d > 0 -> "${d}일 ${h % 24}시간"; h > 0 -> "${h}시간 ${m % 60}분"; m > 0 -> "${m}분"; s > 0 -> "${s}초"; else -> "0" }
+}
+fun fmtAgo(t: Long): String {
+    if (t <= 0) return "기록 없음"
+    val d = System.currentTimeMillis() - t
+    return when { d < 60_000 -> "방금"; d < 3_600_000 -> "${d / 60_000}분 전"; d < 86_400_000 -> "${d / 3_600_000}시간 전"; else -> "${d / 86_400_000}일 전" }
+}
+fun fmtDate(t: Long): String = SimpleDateFormat("yyyy-MM-dd", Locale.KOREA).format(Date(t))
+fun fmtTime(t: Long): String = SimpleDateFormat("M/d HH:mm", Locale.KOREA).format(Date(t))
+fun f1(v: Double) = "%.1f".format(v)
+
+// ---------- 화면 이동 ----------
+fun Context.go(i: Intent, fallback: Intent? = null) {
+    try { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {
+        try { if (fallback != null) startActivity(fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) else toast("이 폰에서는 열 수 없는 화면이에요") }
+        catch (_: Exception) { toast("이 폰에서는 열 수 없는 화면이에요") }
+    }
+}
+fun Context.toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_SHORT).show()
+fun Context.openUrl(u: String) = go(Intent(Intent.ACTION_VIEW, Uri.parse(u)))
+fun settingsIntent(action: String) = Intent(action)
+fun appInfoIntent(pkg: String) = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", pkg, null))
+fun uninstallIntent(pkg: String) = Intent(Intent.ACTION_DELETE, Uri.parse("package:$pkg"))
+fun Context.copyText(s: String) {
+    val cm = getSystemService(android.content.ClipboardManager::class.java)
+    cm.setPrimaryClip(android.content.ClipData.newPlainText("TaskNow", s)); toast("복사했어요")
+}
