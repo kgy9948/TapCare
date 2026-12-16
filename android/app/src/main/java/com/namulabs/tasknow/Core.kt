@@ -24,7 +24,8 @@ const val X_URL = "https://x.com/daenamu_Labs"
 const val DONATE_URL = "https://kgy9948.github.io/#support"
 const val SITE_URL = "https://kgy9948.github.io/TaskNow/"
 const val GITHUB_URL = "https://github.com/kgy9948/TaskNow"
-const val ADB_GRANT = "adb shell pm grant $PKG android.permission.DUMP"
+// Android 14+ 는 dumpsys 에 DUMP 와 '사용 정보' 권한(PACKAGE_USAGE_STATS) 둘 다 요구 — 설정의 사용 정보 접근 허용만으로는 부족한 폰이 있음
+const val ADB_GRANT = "adb shell \"pm grant $PKG android.permission.DUMP; pm grant $PKG android.permission.PACKAGE_USAGE_STATS\""
 
 class App : Application() {
     override fun onCreate() {

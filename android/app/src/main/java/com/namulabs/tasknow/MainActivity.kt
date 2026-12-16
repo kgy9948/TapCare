@@ -59,7 +59,7 @@ class MainActivity : ComponentActivity() {
 
 private class Tab(val title: String, val icon: ImageVector)
 private val TABS = listOf(Tab("홈", MIcons.Outlined.Home), Tab("배터리", MIcons.Outlined.BatteryChargingFull),
-    Tab("앱", MIcons.Outlined.Apps), Tab("저장 공간", MIcons.Outlined.SdStorage), Tab("메모리", MIcons.Outlined.Memory))
+    Tab("앱", MIcons.Outlined.Apps), Tab("저장 공간", MIcons.Outlined.SdStorage), Tab("메모리", MIcons.Outlined.Memory), Tab("작업", MIcons.Outlined.Speed))
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -91,7 +91,8 @@ fun Root() {
                 1 -> BatteryScreen()
                 2 -> AppsScreen()
                 3 -> StorageScreen()
-                else -> MemoryScreen()
+                4 -> MemoryScreen()
+                else -> TaskScreen()
             }
         }
     }

@@ -6,21 +6,26 @@ import java.io.InputStreamReader
 import java.util.concurrent.TimeUnit
 
 /**
- * 정밀 분석: PC 에서 adb 로 DUMP 권한을 한 번 주면 (adb shell pm grant com.namulabs.tasknow android.permission.DUMP)
+ * 정밀 분석: PC 에서 adb 로 DUMP · PACKAGE_USAGE_STATS 권한을 한 번 주면 (ADB_GRANT)
  * 폰 안에서 dumpsys 를 직접 읽는다 — Android 배터리 통계(앱별 mAh · 깨우기) · 삼성 기기 관리(일별 기록 · 이상 앱) · 메모리 · CPU.
  */
 object Deep {
+    /** 마지막으로 Android 가 거부한 이유 (Permission Denial …) — 권한 안내에 씀 */
+    @Volatile var denied: String? = null
+
     /** dumpsys 실행 후 줄 단위로 넘긴다 (출력이 수 MB 라 저장하지 않음) */
     fun run(vararg args: String, timeoutS: Long = 25, each: (String) -> Unit): Boolean = try {
         val p = ProcessBuilder(listOf("dumpsys") + args).redirectErrorStream(true).start()
-        val r = BufferedReader(InputStreamReader(p.inputStream), 1 shl 16); var n = 0
+        val r = BufferedReader(InputStreamReader(p.inputStream), 1 shl 16); var n = 0; var first = ""
         val start = System.nanoTime()
         while (true) {
-            val l = r.readLine() ?: break; each(l); n++
+            val l = r.readLine() ?: break; if (n == 0) first = l; each(l); n++
             if (System.nanoTime() - start > TimeUnit.SECONDS.toNanos(timeoutS)) { p.destroy(); break }
         }
-        p.waitFor(2, TimeUnit.SECONDS); n > 5
-    } catch (_: Exception) { false }
+        p.waitFor(2, TimeUnit.SECONDS)
+        if (first.startsWith("Permission Denial")) denied = first else if (n > 5) denied = null
+        n > 5
+    } catch (e: Exception) { android.util.Log.w("TaskNow", "dumpsys ${args.joinToString(" ")} failed: $e"); false }
 
     fun durMs(s: String): Long {
         var t = 0L

@@ -101,8 +101,10 @@ fun BtnRow(content: @Composable RowScope.() -> Unit) =
 fun KV(k: String, v: String, vColor: Color? = null) {
     val p = LocalPal.current
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(k, color = p.sub, fontSize = 14.sp, modifier = Modifier.weight(1f))
-        Text(v, color = vColor ?: p.text, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+        Text(k, color = p.sub, fontSize = 14.sp, modifier = Modifier.weight(1f).padding(end = 10.dp))
+        // 값이 길면(커널 · OpenGL 버전 등) 오른쪽 몫 안에서 줄바꿈 — 이름이 글자 단위로 쪼개지지 않게
+        Text(v, color = vColor ?: p.text, fontSize = 14.sp, fontWeight = FontWeight.Medium, textAlign = androidx.compose.ui.text.style.TextAlign.End,
+            modifier = Modifier.weight(1.5f, fill = false))
     }
 }
 
