@@ -138,6 +138,18 @@ fun SettingsScreen() {
                     NowButton("사용 정보") { c.go(Access.usageIntent()) }; NowButton("파일") { c.go(Access.filesIntent()) }
                     NowButton("adb 명령 복사") { c.copyText(ADB_GRANT) }
                 }
+            }
+        }
+        item {
+            val crash = remember(Hub.tick) { java.io.File(c.filesDir, "last_crash.txt").takeIf { it.exists() }?.readText() }
+            val err = Hub.lastError
+            if (crash != null || err != null) NowCard("문제 기록", "앱이 튕기거나 백그라운드 작업이 실패한 기록이에요. 복사해서 보내 주시면 원인을 찾을 수 있어요.") {
+                crash?.let { Text(it.lines().take(6).joinToString("\n"), fontSize = 12.sp, color = LocalPal.current.sub, lineHeight = 16.sp) }
+                err?.let { KV("마지막 백그라운드 오류", it.take(120)) }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    NowButton("복사", primary = true) { c.copyText(listOfNotNull(crash, err).joinToString("\n\n")) }
+                    if (crash != null) NowButton("기록 지우기") { java.io.File(c.filesDir, "last_crash.txt").delete(); Hub.tick++ }
+                }
                 Hint("TaskNow 는 인터넷 권한이 없어요. 모든 분석은 폰 안에서만 해요.")
             }
         }

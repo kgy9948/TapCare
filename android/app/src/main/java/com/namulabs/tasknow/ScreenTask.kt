@@ -49,7 +49,11 @@ private fun ProcessView() {
     LaunchedEffect(dump, live) {
         if (!dump) return@LaunchedEffect
         var first = true
-        while (live) { snap = withContext(Dispatchers.IO) { TaskMgr.snapshot(c, true) }.also { if (first) first = false }; delay(3000) }
+        while (live) {
+            runCatching { withContext(Dispatchers.IO) { TaskMgr.snapshot(c, true) } }
+                .onSuccess { snap = it }.onFailure { android.util.Log.e("TaskNow", "process snapshot failed", it) }
+            first = false; delay(3000)
+        }
     }
     Page {
         if (!dump) {
@@ -188,7 +192,7 @@ private fun PerfView() {
     var therm by remember { mutableStateOf(Perf.thermal(c)) }
     LaunchedEffect(Unit) {
         var n = 0
-        while (true) {
+        while (true) { runCatching {
             cores = withContext(Dispatchers.IO) { Perf.coresNow() }
             val withMax = cores.filter { it.curKhz != null && (it.maxKhz ?: 0) > 0 }
             if (withMax.isNotEmpty()) { freqHist += withMax.map { it.curKhz!!.toFloat() / it.maxKhz!! }.average().toFloat(); if (freqHist.size > 90) freqHist.removeAt(0) }
@@ -203,6 +207,7 @@ private fun PerfView() {
                     cpuTot = t
                 }
             }
+        }.onFailure { android.util.Log.e("TaskNow", "perf sample failed", it) }
             n++; delay(1000)
         }
     }

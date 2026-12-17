@@ -30,6 +30,16 @@ const val ADB_GRANT = "adb shell \"pm grant $PKG android.permission.DUMP; pm gra
 class App : Application() {
     override fun onCreate() {
         super.onCreate()
+        // 튕기면 원인을 파일로 남김 (설정 › 권한 아래 '마지막 튕김'에서 보고 복사) — 그다음은 원래대로 Android 에 넘김
+        val prev = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { t, e ->
+            try {
+                val sw = java.io.StringWriter(); e.printStackTrace(java.io.PrintWriter(sw))
+                java.io.File(filesDir, "last_crash.txt").writeText(
+                    "${java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(java.util.Date())} · TaskNow ${runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull()} · Android ${android.os.Build.VERSION.RELEASE} · ${android.os.Build.MODEL}\nthread ${t.name}\n${sw.toString().take(6000)}")
+            } catch (_: Throwable) {}
+            prev?.uncaughtException(t, e)
+        }
         Prefs.init(this)
         Hub.ctx = applicationContext
         SampleJob.schedule(this)
@@ -39,11 +49,17 @@ class App : Application() {
             addAction(Intent.ACTION_POWER_CONNECTED); addAction(Intent.ACTION_POWER_DISCONNECTED)
         }
         registerReceiver(object : BroadcastReceiver() {
-            override fun onReceive(c: Context, i: Intent) { bg.execute { Samples.record(c) } }
+            override fun onReceive(c: Context, i: Intent) { safe("screen/power sample") { Samples.record(c.applicationContext) } }
         }, f)
-        bg.execute { Samples.record(this); Trash.purgeOld(this) }
+        safe("startup") { Samples.record(this); Trash.purgeOld(this) }
     }
-    companion object { val bg = Executors.newSingleThreadExecutor() }
+    companion object {
+        val bg = Executors.newSingleThreadExecutor()
+        /** 백그라운드에서 실패해도 앱 전체가 꺼지지 않게 (기록만 남김) */
+        fun safe(what: String, block: () -> Unit) = bg.execute {
+            try { block() } catch (e: Throwable) { android.util.Log.e("TaskNow", "$what failed", e); Hub.lastError = "$what: $e".take(300) }
+        }
+    }
 }
 
 object Prefs {
