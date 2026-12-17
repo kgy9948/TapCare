@@ -69,10 +69,12 @@ fun MemoryScreen() {
             }
         }
         item {
-            NowCard("앱별 메모리 · CPU", if (dumpOk) "지금 실행 중인 프로세스 (정밀 분석 권한)" else "PC 로 정밀 분석 권한을 주면 볼 수 있어요",
+            NowCard("앱별 메모리 · CPU", if (dumpOk) "지금 실행 중인 프로세스 (정밀 분석 권한)" else "Shizuku 나 PC 로 정밀 분석 권한을 주면 볼 수 있어요",
                 trailing = { if (dumpOk) NowButton("새로 고침") { Hub.procMem = null; Hub.loadProc(c) } }) {
                 if (!dumpOk) {
                     Hint("Android 는 일반 앱에 다른 앱의 메모리를 보여 주지 않아요. 배터리 탭의 '정밀 분석' 안내를 따라 한 번만 허용하세요.")
+                    BtnRow { ShizukuButton() }
+                    ShizukuNote()
                     BtnRow { NowButton("명령 복사") { c.copyText(ADB_GRANT) }; NowButton("실행 중인 서비스") { c.go(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)) } }
                 } else {
                     val pm = Hub.procMem
@@ -133,11 +135,13 @@ fun SettingsScreen() {
                 val t = Hub.tick
                 KV("사용 정보 접근", if (remember(t) { Access.usage(c) }) "허용됨" else "꺼짐")
                 KV("모든 파일 접근", if (remember(t) { Access.files() }) "허용됨" else "꺼짐")
-                KV("정밀 분석 (DUMP)", if (remember(t) { Access.dump(c) }) "허용됨" else "꺼짐 · PC 에서 허용")
+                KV("정밀 분석 (DUMP)", if (remember(t) { Access.dump(c) }) "허용됨" else "꺼짐 · Shizuku · PC 로 허용")
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     NowButton("사용 정보") { c.go(Access.usageIntent()) }; NowButton("파일") { c.go(Access.filesIntent()) }
                     NowButton("adb 명령 복사") { c.copyText(ADB_GRANT) }
+                    if (!remember(Hub.tick) { Access.dump(c) }) ShizukuButton()
                 }
+                ShizukuNote()
             }
         }
         item {

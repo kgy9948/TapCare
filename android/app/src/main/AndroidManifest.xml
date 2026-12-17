@@ -38,5 +38,13 @@
 
         <service android:name=".SampleJob" android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
+        <!-- Shizuku 가 TaskNow 에 바인더를 건네는 통로 -->
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="${applicationId}.shizuku"
+            android:multiprocess="false"
+            android:enabled="true"
+            android:exported="true"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
     </application>
 </manifest>

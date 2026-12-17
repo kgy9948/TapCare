@@ -24,6 +24,7 @@ const val X_URL = "https://x.com/daenamu_Labs"
 const val DONATE_URL = "https://kgy9948.github.io/#support"
 const val SITE_URL = "https://kgy9948.github.io/TaskNow/"
 const val GITHUB_URL = "https://github.com/kgy9948/TaskNow"
+// PC 없이: Shizuku 로 같은 허용을 폰 안에서 (Shizuku.kt)
 // Android 14+ 는 dumpsys 에 DUMP 와 '사용 정보' 권한(PACKAGE_USAGE_STATS) 둘 다 요구 — 설정의 사용 정보 접근 허용만으로는 부족한 폰이 있음
 const val ADB_GRANT = "adb shell \"pm grant $PKG android.permission.DUMP; pm grant $PKG android.permission.PACKAGE_USAGE_STATS\""
 
@@ -31,6 +32,8 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         // 튕기면 원인을 파일로 남김 (설정 › 권한 아래 '마지막 튕김'에서 보고 복사) — 그다음은 원래대로 Android 에 넘김
+        // Shizuku 바인더가 늦게 도착하면 화면의 'Shizuku 로 허용' 상태를 다시 보게
+        runCatching { rikka.shizuku.Shizuku.addBinderReceivedListenerSticky { Hub.tick++ } }
         val prev = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { t, e ->
             try {

@@ -59,7 +59,9 @@ private fun ProcessView() {
         if (!dump) {
             item {
                 NowCard("프로세스를 보려면 정밀 분석 허용이 필요해요",
-                    "Android 는 다른 앱의 프로세스를 숨겨요. PC 에 폰을 연결하고 아래 명령을 한 번 실행하면 Windows 작업 관리자처럼 모든 프로세스 · CPU · 메모리를 볼 수 있어요.") {
+                    "Android 는 다른 앱의 프로세스를 숨겨요. Shizuku 로 한 번 허용하거나, PC 에 폰을 연결하고 아래 명령을 한 번 실행하면 Windows 작업 관리자처럼 모든 프로세스 · CPU · 메모리를 볼 수 있어요.") {
+                    BtnRow { ShizukuButton() }
+                    ShizukuNote()
                     Text(ADB_GRANT, fontSize = 12.5.sp, color = p.accent); NowButton("명령 복사") { c.copyText(ADB_GRANT) }
                     Hint("허용하지 않아도 '메모리' 탭의 메모리 정리와 '앱' 탭의 앱 관리는 쓸 수 있어요.")
                 }
@@ -73,7 +75,9 @@ private fun ProcessView() {
                 NowCard("Android 가 프로세스 정보를 막았어요", Deep.denied?.let { if (it.contains("USAGE_STATS")) "이 폰은 DUMP 와 함께 '사용 정보' 권한도 adb 로 허용해야 해요." else it.take(160) }
                     ?: "프로세스 정보를 읽지 못했어요.") {
                     Text(ADB_GRANT, fontSize = 12.5.sp, color = p.accent); NowButton("명령 복사") { c.copyText(ADB_GRANT) }
-                    Hint("PC 에 폰을 연결하고 위 명령을 한 번 실행한 뒤 TaskNow 를 다시 여세요.")
+                    BtnRow { ShizukuButton() }
+                    ShizukuNote()
+                    Hint("Shizuku 로 허용하거나, PC 에 폰을 연결하고 위 명령을 한 번 실행한 뒤 TaskNow 를 다시 여세요.")
                 }
             }
             return@Page

@@ -83,9 +83,11 @@ fun HomeScreen(goTab: (Int) -> Unit) {
             }
         }
         if (!dumpOk) item {
-            NowCard("정밀 분석 (선택)", "PC 와 USB 로 한 번 연결해 명령 하나를 실행하면, 앱별 배터리 mAh · 깨우기(wakelock) · 삼성 일별 소모 기록 · 앱별 메모리까지 볼 수 있어요.") {
+            NowCard("정밀 분석 (선택)", "Shizuku 로 한 번 허용하거나 PC 와 USB 로 연결해 명령 하나를 실행하면, 앱별 배터리 mAh · 깨우기(wakelock) · 삼성 일별 소모 기록 · 앱별 메모리까지 볼 수 있어요.") {
+                BtnRow { ShizukuButton(); NowButton("자세히") { goTab(1) } }
+                ShizukuNote()
                 Text(ADB_GRANT, fontSize = 12.sp, color = p.text, fontWeight = FontWeight.Medium)
-                BtnRow { NowButton("명령 복사") { c.copyText(ADB_GRANT) }; NowButton("자세히") { goTab(1) } }
+                BtnRow { NowButton("명령 복사") { c.copyText(ADB_GRANT) } }
             }
         }
     }
@@ -202,11 +204,15 @@ fun BatteryScreen() {
 fun DeepCard(dumpOk: Boolean, open: (String) -> Unit) {
     val c = LocalContext.current; val p = LocalPal.current
     if (!dumpOk) {
-        NowCard("정밀 분석 (PC 연결 한 번)", "Android 가 일반 앱에 앱별 배터리 mAh 를 주지 않아서, PC 에서 권한을 한 번 열어 줘야 해요. 한 번이면 계속 유지돼요 (앱을 지우면 다시).") {
+        NowCard("정밀 분석 (한 번만 허용)", "Android 가 일반 앱에 앱별 배터리 mAh 를 주지 않아서, 권한을 한 번 열어 줘야 해요. 한 번이면 계속 유지돼요 (앱을 지우면 다시).") {
+            SectionTitle("PC 없이: Shizuku")
+            Hint("Shizuku 앱을 설치하고 '무선 디버깅으로 시작'을 한 뒤 아래 버튼을 누르세요. 허용한 뒤에는 Shizuku 를 꺼도 됩니다.")
+            BtnRow { ShizukuButton() }
+            ShizukuNote()
+            SectionTitle("PC 로: adb")
             Hint("1) 폰: 설정 › 휴대전화 정보 › 소프트웨어 정보 › '빌드 번호' 7번 → 개발자 옵션 › USB 디버깅 켜기\n2) PC: Android platform-tools(adb) 설치 후 USB 로 연결\n3) PC 명령 프롬프트에서:")
             Text(ADB_GRANT, fontSize = 12.5.sp, color = p.text, fontWeight = FontWeight.Medium)
             BtnRow { NowButton("명령 복사") { c.copyText(ADB_GRANT) }; NowButton("개발자 옵션") { c.go(Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)) } }
-            Hint("PC 없이: 개발자 옵션 › 무선 디버깅 + Shizuku · aShell 같은 앱으로도 같은 명령을 실행할 수 있어요.")
         }
         return
     }
