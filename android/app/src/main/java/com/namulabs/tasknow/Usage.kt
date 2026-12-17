@@ -120,7 +120,8 @@ object Usage {
             val st = nsm.querySummary(type, null, from, to); val b = NetworkStats.Bucket()
             while (st.hasNextBucket()) {
                 st.getNextBucket(b); if (b.uid < 0) continue
-                val pkg = uidPkg.getOrPut(b.uid) { if (b.uid == 1000) "android" else pm.getPackagesForUid(b.uid)?.firstOrNull() } ?: continue
+                if (b.uid >= 100000) continue   // 다른 사용자 공간(보안 폴더 · 듀얼 앱): 패키지를 알 수 없음 → 건너뜀 (예전엔 여기서 나머지 집계가 통째로 멈췄음)
+                val pkg = uidPkg.getOrPut(b.uid) { if (b.uid == 1000) "android" else Apps.pkgsOf(c, b.uid)?.firstOrNull() } ?: continue
                 val a = apps.getOrPut(pkg) { AppUse(pkg) }; val bytes = b.rxBytes + b.txBytes
                 val fg = b.state == NetworkStats.Bucket.STATE_FOREGROUND
                 if (type == ConnectivityManager.TYPE_WIFI) { if (fg) a.wifiFg += bytes else a.wifiBg += bytes }
@@ -232,6 +233,12 @@ object Apps {
     fun label(c: Context, pkg: String): String = try { c.packageManager.getApplicationInfo(pkg, 0).loadLabel(c.packageManager).toString() } catch (_: Exception) { pkg }
     fun isSystem(c: Context, pkg: String) = try { c.packageManager.getApplicationInfo(pkg, 0).flags and ApplicationInfo.FLAG_SYSTEM != 0 } catch (_: Exception) { true }
 
+    /** UID 의 패키지들. 다른 사용자 공간의 UID 는 권한이 없어 예외가 나므로 null (예전엔 이 예외로 앱이 튕겼음) */
+    fun pkgsOf(c: Context, uid: Int): Array<String>? = try { c.packageManager.getPackagesForUid(uid) } catch (_: Exception) { null }
+
+    /** 사용자 공간 이름 (삼성: 듀얼 앱 95, 보안 폴더 150~160) */
+    fun space(user: Int) = when (user) { 95 -> "듀얼 앱"; in 150..160 -> "보안 폴더"; else -> "다른 사용자 공간 $user" }
+
     /** UID → 이름 (정밀 분석 표에 씀) */
     fun uidName(c: Context, uid: Int): Pair<String, String?> {
         when (uid) {
@@ -240,7 +247,14 @@ object Apps {
             1041 -> return "오디오 서버" to null; 1046 -> return "미디어 코덱" to null; 1047 -> return "카메라 서버" to null
             -5 -> return "핫스팟 · 테더링" to null; -4 -> return "지워진 앱" to null
         }
-        val pk = c.packageManager.getPackagesForUid(uid)
+        val user = uid / 100000
+        if (user != 0 && uid >= 0) {
+            // 다른 사용자 공간(보안 폴더 · 듀얼 앱 · 업무 프로필)의 앱: 이 공간에서 패키지를 물으면 권한 오류 → 같은 앱이 기본 공간에 있으면 그 이름으로
+            val base = pkgsOf(c, uid % 100000)?.firstOrNull { !it.startsWith("com.android.") && !it.startsWith("android") }
+            val sp = space(user)
+            return (if (base != null) label(c, base) + " ($sp)" else "$sp 앱 · UID ${uid % 100000}") to null
+        }
+        val pk = pkgsOf(c, uid)
         if (pk.isNullOrEmpty()) return "UID $uid" to null
         val main = pk.firstOrNull { !it.startsWith("com.android.") && !it.startsWith("android") } ?: pk[0]
         return label(c, main) + (if (pk.size > 1) " 외 ${pk.size - 1}" else "") to main
