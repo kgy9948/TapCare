@@ -43,16 +43,21 @@ object Labs {
     var chargeLimit by mutableIntStateOf(80)    // lab.chargeLimit
     var heatAlert by mutableStateOf(false)      // lab.heatAlert   발열 경고
     var autoClean by mutableStateOf(false)      // lab.autoClean   화면 끄면 메모리 정리
+    var standby by mutableStateOf(false)        // lab.standby     화면 켜면 꺼져 있던 동안 소모 알림
     const val HEAT_C = 42f
 
     fun init(c: Context) {
         val s = c.getSharedPreferences("tasknow", Context.MODE_PRIVATE); sp = s
         liveNotif = s.getBoolean("lab.liveNotif", false); chargeAlarm = s.getBoolean("lab.chargeAlarm", false)
         chargeLimit = s.getInt("lab.chargeLimit", 80); heatAlert = s.getBoolean("lab.heatAlert", false); autoClean = s.getBoolean("lab.autoClean", false)
+        standby = s.getBoolean("lab.standby", false)
+        SysTune.init(c)
     }
     fun save() { sp?.edit()?.putBoolean("lab.liveNotif", liveNotif)?.putBoolean("lab.chargeAlarm", chargeAlarm)?.putInt("lab.chargeLimit", chargeLimit)
-        ?.putBoolean("lab.heatAlert", heatAlert)?.putBoolean("lab.autoClean", autoClean)?.apply() }
-    val needService get() = liveNotif || chargeAlarm || heatAlert || autoClean
+        ?.putBoolean("lab.heatAlert", heatAlert)?.putBoolean("lab.autoClean", autoClean)?.putBoolean("lab.standby", standby)?.apply() }
+    val needService get() = liveNotif || chargeAlarm || heatAlert || autoClean || standby
+    /** 실험실 › 모두 되돌리기: 시스템을 건드리지 않는 실험도 모두 끔 (상주 서비스 멈춤) */
+    fun allOff(c: Context) { liveNotif = false; chargeAlarm = false; heatAlert = false; autoClean = false; standby = false; save(); sync(c) }
 
     /** 켠 기능이 있으면 서비스 시작, 없으면 멈춤. 백그라운드에서 시작이 막히면(Android 12+) 다음에 앱을 열 때 다시 */
     fun sync(c: Context) {
@@ -65,9 +70,10 @@ object Labs {
 class LabService : Service() {
     private var lastText = ""; private var lastNotif = 0L
     private var chargeSent = false; private var heatSent = false; private var lastClean = 0L
+    private var offAt = 0L; private var offPct = -1f
     private val rx = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
-            try { when (i.action) { Intent.ACTION_BATTERY_CHANGED -> onBattery(); Intent.ACTION_SCREEN_OFF -> onScreenOff() } }
+            try { when (i.action) { Intent.ACTION_BATTERY_CHANGED -> onBattery(); Intent.ACTION_SCREEN_OFF -> onScreenOff(); Intent.ACTION_SCREEN_ON -> onScreenOn() } }
             catch (e: Throwable) { android.util.Log.e("TaskNow", "lab receiver failed", e); Hub.lastError = "lab: $e".take(300) }
         }
     }
@@ -83,7 +89,7 @@ class LabService : Service() {
         }
         ServiceCompat.startForeground(this, NID, build(Bat.read(this)),
             if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0)
-        ContextCompat.registerReceiver(this, rx, IntentFilter().apply { addAction(Intent.ACTION_BATTERY_CHANGED); addAction(Intent.ACTION_SCREEN_OFF) },
+        ContextCompat.registerReceiver(this, rx, IntentFilter().apply { addAction(Intent.ACTION_BATTERY_CHANGED); addAction(Intent.ACTION_SCREEN_OFF); addAction(Intent.ACTION_SCREEN_ON) },
             ContextCompat.RECEIVER_NOT_EXPORTED)
     }
 
@@ -128,12 +134,25 @@ class LabService : Service() {
     }
 
     private fun onScreenOff() {
+        if (Labs.standby) { val b = Bat.read(this); offAt = System.currentTimeMillis(); offPct = if (b.charging) -1f else b.pct }
         if (!Labs.autoClean) return
         val now = System.currentTimeMillis()
         if (now - lastClean < 30 * 60_000L) return
         lastClean = now
         App.safe("lab auto clean") { Thread.sleep(3000); Mem.clean(applicationContext, false) }
     }
+
+    /** 화면이 30분 넘게 꺼져 있었고 그동안 충전하지 않았으면: 쓴 % · 시간당 소모 · 판정을 알림 */
+    private fun onScreenOn() {
+        if (!Labs.standby || offPct < 0 || offAt == 0L) return
+        val b = Bat.read(this); val ms = System.currentTimeMillis() - offAt; val start = offPct
+        offAt = 0L; offPct = -1f
+        if (b.charging || ms < 30 * 60_000L || b.pct > start) return
+        val used = (start - b.pct).toDouble(); val rate = used / (ms / 3_600_000.0)
+        val verdict = getString(when (DrainCalc.offVerdict(rate).second) { 0 -> R.string.standby_ok; 1 -> R.string.standby_bit; else -> R.string.standby_high })
+        alert(NID_STANDBY, getString(R.string.standby_title, fmtDurL(ms), f1(used), f1(rate)), verdict)
+    }
+    private fun fmtDurL(ms: Long): String { val m = ms / 60_000; return if (m >= 60) getString(R.string.dur_hm, m / 60, m % 60) else getString(R.string.dur_m, m) }
 
     private fun alert(id: Int, title: String, text: String) {
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
@@ -144,7 +163,7 @@ class LabService : Service() {
 
     companion object {
         const val CH_LIVE = "lab_live"; const val CH_ALERT = "lab_alert"
-        const val NID = 41; const val NID_CHARGE = 42; const val NID_HEAT = 43
+        const val NID = 41; const val NID_CHARGE = 42; const val NID_HEAT = 43; const val NID_STANDBY = 44
     }
 }
 
@@ -181,7 +200,10 @@ fun LabsCard() {
         LabRow(stringResource(R.string.lab_clean), stringResource(R.string.lab_clean_desc), Labs.autoClean) {
             if (it) confirm = true else { Labs.autoClean = false; changed() }
         }
+        LabRow(stringResource(R.string.lab_standby), stringResource(R.string.lab_standby_desc), Labs.standby) { Labs.standby = it; changed() }
         Hint(stringResource(R.string.labs_note))
+        // 시스템 튜닝 (Android 설정을 바꿈 · 경고 · 백업 · 모두 되돌리기)
+        SysTuneSection { n, d, on, f -> LabRow(n, d, on, f) }
     }
     if (confirm) AlertDialog(onDismissRequest = { confirm = false }, containerColor = p.surface,
         title = { Text(stringResource(R.string.lab_clean_confirm_title)) },

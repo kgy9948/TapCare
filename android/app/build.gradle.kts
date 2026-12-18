@@ -13,8 +13,8 @@ android {
         applicationId = "com.namulabs.tasknow"
         minSdk = 26
         targetSdk = 35
-        versionCode = 6
-        versionName = "1.3.0"
+        versionCode = 7
+        versionName = "1.4.0"
     }
     // 배포 키: android/signing/keystore.properties + release.jks (저장소에 넣지 말 것 · 잃어버리면 업데이트 불가). 없으면 debug 키
     val ksFile = rootProject.file("signing/keystore.properties")
@@ -57,4 +57,5 @@ dependencies {
     // Shizuku: PC 없이 정밀 분석 권한 허용 (무선 디버깅으로 시작한 Shizuku 의 셸 권한)
     implementation("dev.rikka.shizuku:api:13.1.5")
     implementation("dev.rikka.shizuku:provider:13.1.5")
+    testImplementation("junit:junit:4.13.2")
 }

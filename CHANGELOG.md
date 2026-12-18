@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.4.0 — 2026-12-18
+- 🧪 실험실 새 기능: **화면 켜면 대기 소모 알림** — 화면이 30분 넘게 꺼져 있었다면 켤 때 그동안 쓴 배터리 · 시간당 소모 · 정상 여부를 알림
+- 🧪 실험실 › **시스템 튜닝** (새 칸 · 모두 기본 꺼짐) — Android 설정 값을 직접 바꾸는 실험. 켤 때 경고 창(바꾸는 키 · 지금 값 → 새 값 · 생길 수 있는 문제 · 되돌리는 법)에서 '이해했고 켭니다'를 눌러야 켜지고, 바꾸기 전 원래 값을 저장해 끄면 정확히 되돌림 (원래 없던 값은 지움). 원래 값을 읽지 못하면 아무것도 바꾸지 않음
+  - **애니메이션 빠르게 (0.5배)** — `window_animation_scale` · `transition_animation_scale` · `animator_duration_scale` → 0.5 (바로 적용)
+  - **캐시된 앱 일시 정지 (강제)** — `cached_apps_freezer` → enabled (Android 11+, 다시 시작해야 적용, 켤 때 '켭니다' 입력 확인)
+  - **블루투스 항상 검색 끄기** — `ble_scan_always_enabled` → 0 (바로 적용)
+  - 필요한 권한 `WRITE_SECURE_SETTINGS` 는 PC 의 adb 명령(복사 버튼) 또는 'Shizuku 로 허용'으로 한 번 — 없으면 켤 수 없음
+  - **실험실 › 모두 되돌리기** — 바꾼 설정을 모두 원래 값으로 되돌리고 실험 기능을 모두 끔. **되돌리는 명령 복사** — 앱을 지운 뒤에도 PC 에서 되돌릴 수 있는 adb 명령
+
+---
+
+- 🧪 New in Labs: **Standby drain report on screen on** — if the screen was off for over 30 minutes, tells you the battery used, drain per hour and whether that's normal
+- 🧪 Labs › **System tuning** (new section, all off by default) — experiments that change Android settings directly. A warning dialog shows the keys, current → new values, possible problems and how to undo; nothing changes until you press 'I understand, turn on'. The original values are saved first and put back exactly when you turn it off (values that didn't exist are deleted). If the current value can't be read, nothing is changed
+  - **Faster animations (0.5x)** — `window_animation_scale`, `transition_animation_scale`, `animator_duration_scale` → 0.5 (immediate)
+  - **Freeze cached apps (force)** — `cached_apps_freezer` → enabled (Android 11+, after a restart, asks you to type a confirmation word)
+  - **Turn off Bluetooth always-on scanning** — `ble_scan_always_enabled` → 0 (immediate)
+  - Needs `WRITE_SECURE_SETTINGS`, granted once with an adb command from a PC (copy button) or 'Allow with Shizuku' — can't be turned on without it
+  - **Labs › Undo all** puts every changed setting back and turns all Labs features off. **Copy undo command** gives an adb command to undo from a PC even after uninstalling
+
 ## 1.3.0 — 2026-12-18
 - 새 기능: **충전 기록** (배터리 탭) — 꽂은 순간부터 뽑을 때까지 충전마다 시작 → 끝 잔량 · 걸린 시간 · 속도(%/시간) · 최고 온도, 15% 넘게 충전한 기록으로 **추정 완충 용량(mAh)** 평균, 100%에 꽂혀 있던 시간
 - 새 기능: **일별 요약** (배터리 탭) — 최근 7일 날짜별 화면 켜진 시간 · 쓴 배터리(%) · 충전한 양, 하루 평균 화면 시간

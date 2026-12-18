@@ -44,15 +44,16 @@ object ShizukuGrant {
 
     private val listener = Shizuku.OnRequestPermissionResultListener { code, result ->
         if (code != REQ) return@OnRequestPermissionResultListener
-        if (result == PackageManager.PERMISSION_GRANTED) pending?.let { grant(it) }
+        if (result == PackageManager.PERMISSION_GRANTED) pending?.let { ctx -> pendingAction?.invoke(ctx) ?: grant(ctx) }
         else { busy = false; message = "Shizuku 에서 TaskNow 를 허용하지 않았어요." }
-        pending = null
+        pending = null; pendingAction = null
     }
     private var pending: Context? = null
+    private var pendingAction: ((Context) -> Unit)? = null
     private var listening = false
 
-    /** 버튼: 상태에 따라 Shizuku 받기 · 열기 · 권한 요청 · 허용 실행 */
-    fun run(c: Context) {
+    /** 버튼: 상태에 따라 Shizuku 받기 · 열기 · 권한 요청 · 허용 실행. action 이 있으면 정밀 분석 허용 대신 그것 (실험실의 시스템 설정 권한) */
+    fun run(c: Context, action: ((Context) -> Unit)? = null) {
         message = null
         when (state(c)) {
             State.NOT_INSTALLED -> c.go(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$SHIZUKU_PKG")), Intent(Intent.ACTION_VIEW, Uri.parse(SHIZUKU_URL)))
@@ -62,10 +63,10 @@ object ShizukuGrant {
             }
             State.NEED_PERMISSION -> {
                 if (!listening) { Shizuku.addRequestPermissionResultListener(listener); listening = true }
-                pending = c.applicationContext; busy = true
+                pending = c.applicationContext; pendingAction = action; busy = true
                 runCatching { Shizuku.requestPermission(REQ) }.onFailure { busy = false; message = "Shizuku 권한을 요청하지 못했어요: ${it.message}" }
             }
-            State.READY -> grant(c.applicationContext)
+            State.READY -> action?.invoke(c.applicationContext) ?: grant(c.applicationContext)
         }
     }
 
@@ -88,7 +89,7 @@ object ShizukuGrant {
     }
 
     /** Shizuku 셸(uid 2000)로 명령 실행 → (종료 코드, 출력). Shizuku API 13 은 newProcess 를 숨겨 두어 리플렉션으로 부른다 */
-    private fun exec(vararg cmd: String): Pair<Int, String> = try {
+    fun exec(vararg cmd: String): Pair<Int, String> = try {
         val m = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java)
         m.isAccessible = true
         val p = m.invoke(null, arrayOf(*cmd), null, null) as Process
