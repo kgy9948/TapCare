@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 충전 기록 -->
+    <string name="charge_title">충전 기록</string>
+    <string name="charge_sub">최근 14일 · 꽂은 순간부터 뽑을 때까지 (TaskNow 잔량 기록 기준)</string>
+    <string name="charge_none">아직 충전 기록이 없어요. 충전기를 한 번 꽂았다 빼면 나타나요.</string>
+    <string name="charge_count">충전 횟수</string>
+    <string name="charge_count_val">%1$d회 · 평균 %2$s%%/시간</string>
+    <string name="charge_cap_avg">추정 완충 용량 (충전 기록 평균)</string>
+    <string name="charge_cap_val">%1$d mAh (%2$d번 측정)</string>
+    <string name="charge_full_time" formatted="false">100%에 꽂혀 있던 시간</string>
+    <string name="charge_hot">충전 중 최고 온도</string>
+    <string name="charge_row_sub">%1$s · %2$s 동안 · %3$s%%/시간 · 최고 %4$s°C</string>
+    <string name="charge_now">충전 중</string>
+    <string name="charge_hint" formatted="false">20~80% 사이로 충전하고 100%에 오래 꽂아 두지 않으면 배터리가 덜 늙어요. 추정 용량은 15% 넘게 충전한 기록에서 계산해요 (폰이 남은 전하를 알려 줄 때만).</string>
+    <!-- 일별 요약 -->
+    <string name="daily_title">일별 요약</string>
+    <string name="daily_sub">최근 7일 · 화면 켜진 시간 · 쓴 배터리 · 충전한 양</string>
+    <string name="daily_none">기록을 모으는 중이에요. 하루쯤 뒤에 다시 보세요.</string>
+    <string name="daily_row_sub">사용 %1$s%% · 충전 %2$s%%</string>
+    <string name="daily_avg">하루 평균 화면 시간</string>
+    <string name="daily_hint">쓴 배터리는 충전 중이 아닐 때 줄어든 잔량을 더한 값이에요. 화면 시간은 사용 정보 접근이 허용돼야 보여요.</string>
+    <!-- 진단 보고서 -->
+    <string name="report_btn">진단 보고서 공유</string>
+    <string name="report_subject">TaskNow 진단 보고서</string>
+    <string name="r_title">TaskNow %1$s 진단 보고서 · %2$s</string>
+    <string name="r_device">기기: %1$s · Android %2$s</string>
+    <string name="r_battery">배터리: %1$s%% · %2$s · %3$s°C · %4$d mV · 건강 %5$s</string>
+    <string name="r_capacity">추정 완충 용량: %1$d mAh (설계 %2$s)</string>
+    <string name="r_cycles">충전 횟수: %1$d회</string>
+    <string name="r_health_samsung">배터리 수명 (삼성): %1$d%%</string>
+    <string name="r_drain_off">화면 꺼짐 소모: %1$s%%/시간</string>
+    <string name="r_drain_on">화면 켜짐 소모: %1$s%%/시간</string>
+    <string name="r_charges">최근 충전 %1$d회 · 추정 용량 %2$s</string>
+    <string name="r_apps_measured">배터리를 많이 쓴 앱 (실측 · %1$s):</string>
+    <string name="r_apps_suspect">배터리 의심 앱 (추정):</string>
+    <string name="r_checks">배터리 점검에서 걸린 항목:</string>
+    <string name="r_none">없음</string>
+    <string name="r_memory">메모리: %1$s / %2$s 사용</string>
+    <string name="r_storage">저장 공간: %1$s / %2$s 사용</string>
+    <string name="r_footer">TaskNow 는 인터넷 권한이 없어요. 이 보고서는 직접 공유할 때만 폰 밖으로 나가요.</string>
+    <!-- 위젯 -->
+    <string name="widget_desc">배터리 · 화면 꺼짐 소모 · RAM · 저장 공간 여유를 한눈에</string>
+    <string name="widget_title">홈 화면 위젯</string>
+    <string name="widget_sub">배터리 · 화면 꺼짐 소모 · 온도 · RAM · 저장 공간 여유를 홈 화면에 보여 줘요. 배터리 기록 때마다 · 화면을 켤 때 · 앱을 열 때 갱신돼요.</string>
+    <string name="widget_add">홈 화면에 추가</string>
+    <string name="widget_added">위젯이 홈 화면에 있어요</string>
+    <string name="widget_unsupported">이 런처는 바로 추가를 지원하지 않아요. 홈 화면을 길게 눌러 위젯에서 TaskNow 를 고르세요.</string>
+    <string name="w_charging">충전 중</string>
+    <string name="w_on_battery">배터리 사용 중</string>
+    <string name="w_off_rate">꺼짐 %1$s%%/시간</string>
+    <string name="w_ram">RAM %1$d%%</string>
+    <string name="w_free">여유 %1$s</string>
+    <!-- 실험실 -->
+    <string name="labs_title">실험실</string>
+    <string name="labs_warn">실험 기능은 불안정하거나 예고 없이 바뀌거나 빠질 수 있습니다. 문제가 생기면 끄세요.</string>
+    <string name="lab_live">실시간 배터리 알림</string>
+    <string name="lab_live_desc">알림창에 잔량 · 전류 · 온도 · 전압을 계속 띄워요 (상주 알림)</string>
+    <string name="lab_charge">충전 한도 알림</string>
+    <string name="lab_charge_desc">정한 잔량까지 충전되면 알려서 뽑게 해요 (배터리 수명)</string>
+    <string name="lab_charge_lvl">알릴 잔량</string>
+    <string name="lab_heat">발열 경고</string>
+    <string name="lab_heat_desc">배터리가 42°C 를 넘으면 알려요</string>
+    <string name="lab_clean">화면 끄면 자동 메모리 정리</string>
+    <string name="lab_clean_desc">화면이 꺼질 때 백그라운드 앱을 정리해요 (30분에 한 번까지)</string>
+    <string name="lab_clean_confirm_title">자동 메모리 정리를 켤까요?</string>
+    <string name="lab_clean_confirm">화면이 꺼질 때마다(30분에 한 번까지) 다른 앱의 백그라운드 프로세스를 끝내요. 메신저 알림이 늦거나, 음악 · 내비가 멈추거나, 앱이 다시 켜지면서 배터리를 더 쓸 수 있어요.</string>
+    <string name="lab_turn_on">켜기</string>
+    <string name="lab_cancel">취소</string>
+    <string name="labs_note">하나라도 켜면 TaskNow 가 상주 알림과 함께 계속 실행돼요. 모두 끄면 바로 멈춰요. 알림이 안 오면 TaskNow 알림 권한을 확인하세요.</string>
+    <string name="ch_live">실험실 상주 알림</string>
+    <string name="ch_alert">실험실 경고</string>
+    <string name="lab_running">TaskNow 실험실 실행 중</string>
+    <string name="lab_running_sub">충전 한도 · 발열 · 자동 정리를 지켜보는 중</string>
+    <string name="live_title">%1$d%% · %2$s</string>
+    <string name="live_text">%1$s mA · %2$s°C · %3$s mV</string>
+    <string name="live_charging">충전 중</string>
+    <string name="live_discharging">방전 중</string>
+    <string name="alert_charge_title">%1$d%%까지 충전됐어요</string>
+    <string name="alert_charge_text">배터리 수명을 위해 충전기를 뽑아 주세요.</string>
+    <string name="alert_heat_title">배터리가 뜨거워요 (%1$s°C)</string>
+    <string name="alert_heat_text">무거운 앱을 닫고, 충전 중이면 잠시 뽑아 두세요.</string>
+</resources>

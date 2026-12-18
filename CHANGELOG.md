@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.3.0 — 2026-12-18
+- 새 기능: **충전 기록** (배터리 탭) — 꽂은 순간부터 뽑을 때까지 충전마다 시작 → 끝 잔량 · 걸린 시간 · 속도(%/시간) · 최고 온도, 15% 넘게 충전한 기록으로 **추정 완충 용량(mAh)** 평균, 100%에 꽂혀 있던 시간
+- 새 기능: **일별 요약** (배터리 탭) — 최근 7일 날짜별 화면 켜진 시간 · 쓴 배터리(%) · 충전한 양, 하루 평균 화면 시간
+- 새 기능: **홈 화면 위젯** — 배터리 % · 화면 꺼짐 소모(%/시간) · 온도 · RAM · 저장 공간 여유. 설정에서 '홈 화면에 추가'
+- 새 기능: **진단 보고서 공유** — 배터리 · 소모 속도 · 충전 · 많이 쓴 앱 · 점검 결과 · 메모리 · 저장 공간을 글로 묶어 메신저 · 메일로 (배터리 탭 '바로 가기' · 설정 › 정보)
+- 🧪 **실험실** (설정, 모두 기본 꺼짐 · 불안정할 수 있음): 실시간 배터리 알림(상주 알림에 잔량 · 전류 · 온도 · 전압) · 충전 한도 알림(80 · 85 · 90 · 95%) · 발열 경고(42°C) · 화면 끄면 자동 메모리 정리(켤 때 한 번 더 확인). 하나라도 켜면 상주 알림과 함께 실행, 모두 끄면 멈춤
+- 새 문구는 영어로도 (폰 언어가 한국어가 아니면 영어)
+
+---
+
+- New: **Charging history** (Battery tab) — every charge from plug-in to unplug: start → end level, duration, speed (%/h), max temperature, an **estimated full capacity (mAh)** averaged from charges over 15%, and time spent plugged in at 100%
+- New: **Daily summary** (Battery tab) — screen-on time, battery used and charged for each of the last 7 days, plus average daily screen time
+- New: **Home screen widget** — battery %, screen-off drain (%/h), temperature, RAM and free storage. Add it from Settings
+- New: **Share diagnostic report** — battery, drain, charging, top apps, checkup findings, memory and storage as text you can send (Battery tab shortcuts · Settings › About)
+- 🧪 **Labs** (Settings, all off by default, may be unstable): live battery notification (level, current, temperature, voltage) · charge limit alert (80/85/90/95%) · heat warning (42°C) · auto memory clean when the screen turns off (asks again before turning on). While any is on TaskNow runs with an ongoing notification; turn them all off and it stops
+- New text is also in English (shown when the phone language isn't Korean)
+
 ## 1.2.0 — 2026-12-18
 - 새 기능: **Shizuku 로 정밀 분석 허용** — PC 없이 폰 안에서. Shizuku 를 무선 디버깅으로 시작한 뒤 'Shizuku 로 허용'을 한 번 누르면 adb 명령과 같은 권한(DUMP · 사용 정보)이 열립니다 (앱별 배터리 mAh · 깨우기 · 삼성 기록 · 작업 관리자의 프로세스 · CPU · 메모리 · 온도). 허용은 앱을 지울 때까지 유지되어, 그다음엔 Shizuku 를 꺼도 됩니다.
 - 버튼은 상황에 맞게 바뀝니다: Shizuku 받기 → Shizuku 열기(시작 안 됨) → Shizuku 로 허용

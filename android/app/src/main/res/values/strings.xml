@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Charging history -->
+    <string name="charge_title">Charging history</string>
+    <string name="charge_sub">Last 14 days · from plug-in to unplug (from TaskNow\'s battery log)</string>
+    <string name="charge_none">No charging sessions yet. Plug in and unplug once and they\'ll show up here.</string>
+    <string name="charge_count">Charges</string>
+    <string name="charge_count_val">%1$d · avg %2$s%%/h</string>
+    <string name="charge_cap_avg">Estimated full capacity (charging average)</string>
+    <string name="charge_cap_val">%1$d mAh (%2$d measurements)</string>
+    <string name="charge_full_time" formatted="false">Time plugged in at 100%</string>
+    <string name="charge_hot">Highest temperature while charging</string>
+    <string name="charge_row_sub">%1$s · for %2$s · %3$s%%/h · max %4$s°C</string>
+    <string name="charge_now">Charging</string>
+    <string name="charge_hint" formatted="false">Charging between 20 and 80% and not leaving it plugged in at 100% slows battery wear. Capacity is estimated from charges of more than 15% (only when the phone reports its charge counter).</string>
+    <!-- Daily summary -->
+    <string name="daily_title">Daily summary</string>
+    <string name="daily_sub">Last 7 days · screen-on time · battery used · charged</string>
+    <string name="daily_none">Collecting data. Check back in a day or so.</string>
+    <string name="daily_row_sub">Used %1$s%% · charged %2$s%%</string>
+    <string name="daily_avg">Average screen time per day</string>
+    <string name="daily_hint">Battery used adds up every drop while not charging. Screen time needs usage access.</string>
+    <!-- Report -->
+    <string name="report_btn">Share diagnostic report</string>
+    <string name="report_subject">TaskNow diagnostic report</string>
+    <string name="r_title">TaskNow %1$s diagnostic report · %2$s</string>
+    <string name="r_device">Device: %1$s · Android %2$s</string>
+    <string name="r_battery">Battery: %1$s%% · %2$s · %3$s°C · %4$d mV · health %5$s</string>
+    <string name="r_capacity">Estimated full capacity: %1$d mAh (design %2$s)</string>
+    <string name="r_cycles">Charge cycles: %1$d</string>
+    <string name="r_health_samsung">Battery health (Samsung): %1$d%%</string>
+    <string name="r_drain_off">Screen-off drain: %1$s%%/h</string>
+    <string name="r_drain_on">Screen-on drain: %1$s%%/h</string>
+    <string name="r_charges">Recent charges: %1$d · estimated capacity %2$s</string>
+    <string name="r_apps_measured">Apps that used the most battery (measured · %1$s):</string>
+    <string name="r_apps_suspect">Suspected battery drainers (estimated):</string>
+    <string name="r_checks">Battery checkup findings:</string>
+    <string name="r_none">none</string>
+    <string name="r_memory">Memory: %1$s / %2$s used</string>
+    <string name="r_storage">Storage: %1$s / %2$s used</string>
+    <string name="r_footer">TaskNow has no internet permission. This report only leaves your phone when you share it.</string>
+    <!-- Widget -->
+    <string name="widget_desc">Battery, screen-off drain, RAM and free storage at a glance</string>
+    <string name="widget_title">Home screen widget</string>
+    <string name="widget_sub">Shows battery, screen-off drain, temperature, RAM and free storage on your home screen. Updates with every battery log, when the screen turns on and when you open the app.</string>
+    <string name="widget_add">Add to home screen</string>
+    <string name="widget_added">The widget is on your home screen</string>
+    <string name="widget_unsupported">This launcher can\'t add widgets directly. Long-press your home screen, open Widgets and pick TaskNow.</string>
+    <string name="w_charging">Charging</string>
+    <string name="w_on_battery">On battery</string>
+    <string name="w_off_rate">Idle %1$s%%/h</string>
+    <string name="w_ram">RAM %1$d%%</string>
+    <string name="w_free">%1$s free</string>
+    <!-- Labs -->
+    <string name="labs_title">Labs</string>
+    <string name="labs_warn">Experimental features may be unstable, and may change or disappear without notice. Turn them off if something goes wrong.</string>
+    <string name="lab_live">Live battery notification</string>
+    <string name="lab_live_desc">Keeps level, current, temperature and voltage in the notification shade (ongoing)</string>
+    <string name="lab_charge">Charge limit alert</string>
+    <string name="lab_charge_desc">Tells you to unplug when charging reaches the level you set (battery lifespan)</string>
+    <string name="lab_charge_lvl">Alert at</string>
+    <string name="lab_heat">Heat warning</string>
+    <string name="lab_heat_desc">Alerts you when the battery goes above 42°C</string>
+    <string name="lab_clean">Auto memory clean on screen off</string>
+    <string name="lab_clean_desc">Clears background apps when the screen turns off (at most once every 30 minutes)</string>
+    <string name="lab_clean_confirm_title">Turn on auto memory clean?</string>
+    <string name="lab_clean_confirm">Every time the screen turns off (at most once every 30 minutes), TaskNow ends other apps\' background processes. Messenger notifications may arrive late, music or navigation may stop, and apps restarting can use more battery.</string>
+    <string name="lab_turn_on">Turn on</string>
+    <string name="lab_cancel">Cancel</string>
+    <string name="labs_note">While any of these is on, TaskNow keeps running with an ongoing notification. Turn them all off and it stops right away. No alerts? Check TaskNow\'s notification permission.</string>
+    <string name="ch_live">Labs ongoing notification</string>
+    <string name="ch_alert">Labs alerts</string>
+    <string name="lab_running">TaskNow Labs running</string>
+    <string name="lab_running_sub">Watching charge limit, heat and auto clean</string>
+    <string name="live_title">%1$d%% · %2$s</string>
+    <string name="live_text">%1$s mA · %2$s°C · %3$s mV</string>
+    <string name="live_charging">Charging</string>
+    <string name="live_discharging">Discharging</string>
+    <string name="alert_charge_title">Charged to %1$d%%</string>
+    <string name="alert_charge_text">Unplug the charger to help your battery last longer.</string>
+    <string name="alert_heat_title">Battery is hot (%1$s°C)</string>
+    <string name="alert_heat_text">Close heavy apps, and unplug for a while if you\'re charging.</string>
+</resources>

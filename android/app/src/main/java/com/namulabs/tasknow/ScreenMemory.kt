@@ -9,6 +9,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -131,6 +132,14 @@ fun SettingsScreen() {
             }
         }
         item {
+            NowCard(stringResource(R.string.widget_title), stringResource(R.string.widget_sub)) {
+                val has = remember(Hub.tick) { Widget.has(c) }
+                if (has) Hint(stringResource(R.string.widget_added))
+                else { val un = stringResource(R.string.widget_unsupported); NowButton(stringResource(R.string.widget_add), primary = true) { if (!Widget.requestPin(c)) c.toast(un) } }
+            }
+        }
+        item { LabsCard() }
+        item {
             NowCard("권한") {
                 val t = Hub.tick
                 KV("사용 정보 접근", if (remember(t) { Access.usage(c) }) "허용됨" else "꺼짐")
@@ -160,6 +169,7 @@ fun SettingsScreen() {
         item {
             NowCard("정보", "TaskNow $ver · NAMU.LABS · MIT") {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    NowButton(stringResource(R.string.report_btn)) { Report.share(c) }
                     NowButton("웹사이트") { c.openUrl(SITE_URL) }; NowButton("GitHub") { c.openUrl(GITHUB_URL) }
                     NowButton("버그 리포트") {
                         val body = "증상:\n\n\n---\nTaskNow $ver\n${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})\n" +

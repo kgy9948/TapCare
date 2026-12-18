@@ -18,6 +18,10 @@
     <!-- 정밀 분석: PC 에서 adb 로 한 번 허용 (adb shell pm grant com.namulabs.tasknow android.permission.DUMP) -->
     <uses-permission android:name="android.permission.DUMP" tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.BATTERY_STATS" tools:ignore="ProtectedPermissions" />
+    <!-- 실험실 (기본 꺼짐): 실시간 배터리 알림 · 충전 한도 · 발열 경고 · 자동 정리 — 켰을 때만 상주 알림 서비스 -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 
     <application
         android:name=".App"
@@ -38,6 +42,25 @@
 
         <service android:name=".SampleJob" android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
+        <!-- 실험실 상주 서비스 (켠 실험 기능이 있을 때만) -->
+        <service android:name=".LabService" android:exported="false" android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Opt-in battery monitor: live battery notification, charge-limit and heat alerts" />
+        </service>
+        <!-- 재부팅 · 업데이트 뒤 켠 실험 기능 다시 시작, 위젯 다시 그림 -->
+        <receiver android:name=".BootReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+        <!-- 홈 화면 위젯 -->
+        <receiver android:name=".NowWidget" android:exported="true" android:label="TaskNow">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_now_info" />
+        </receiver>
         <!-- Shizuku 가 TaskNow 에 바인더를 건네는 통로 -->
         <provider
             android:name="rikka.shizuku.ShizukuProvider"

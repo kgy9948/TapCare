@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -145,6 +146,8 @@ fun BatteryScreen() {
                 }
             }
         }
+        item { ChargeCard() }
+        item { DailyCard() }
         item { DeepCard(dumpOk) { sheet = it } }
         if (!usageOk) item { NeedAccess("사용 정보 접근 허용", "앱별로 화면 꺼진 동안 실행 시간 · 백그라운드 데이터를 보려면 필요해요.", "허용하러 가기") { c.go(Access.usageIntent()) } }
         else {
@@ -194,6 +197,7 @@ fun BatteryScreen() {
                     NowButton("절전 모드") { c.go(Intent(android.provider.Settings.ACTION_BATTERY_SAVER_SETTINGS)) }
                     NowButton("배터리 최적화 예외") { c.go(Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
                 }
+                BtnRow { NowButton(stringResource(R.string.report_btn), primary = true) { Report.share(c) } }
             }
         }
     }
@@ -280,5 +284,51 @@ fun DeepCard(dumpOk: Boolean, open: (String) -> Unit) {
                 }
             }
         }
+    }
+}
+
+// =================== 충전 기록 · 일별 요약 ===================
+@Composable
+fun ChargeCard() {
+    val p = LocalPal.current
+    val all = Hub.charges
+    NowCard(stringResource(R.string.charge_title), stringResource(R.string.charge_sub)) {
+        if (all.isEmpty()) { Hint(stringResource(R.string.charge_none)); return@NowCard }
+        val done = all.filter { !it.ongoing }
+        if (done.isNotEmpty()) {
+            KV(stringResource(R.string.charge_count), stringResource(R.string.charge_count_val, done.size, f1(done.map { it.speed }.average())))
+            val caps = done.mapNotNull { it.capMah }
+            if (caps.isNotEmpty()) {
+                val avg = caps.average().toInt(); val design = Hub.bat?.designMah
+                KV(stringResource(R.string.charge_cap_avg), stringResource(R.string.charge_cap_val, avg, caps.size) + (design?.let { " · ${avg * 100 / it}%" } ?: ""))
+            }
+            val full = done.sumOf { it.fullMs }
+            if (full > 0) KV(stringResource(R.string.charge_full_time), fmtDur(full), if (full > 10 * 3_600_000L) p.warn else null)
+            val hot = done.maxOf { it.maxTemp }
+            KV(stringResource(R.string.charge_hot), "${f1(hot.toDouble())}°C", if (hot >= 42) p.danger else if (hot >= 38) p.warn else null)
+        }
+        Spacer(Modifier.height(4.dp))
+        all.take(12).forEach { s ->
+            RowItem("${s.from.toInt()}% → ${s.to.toInt()}%" + if (s.ongoing) " · " + stringResource(R.string.charge_now) else "",
+                stringResource(R.string.charge_row_sub, fmtTime(s.start), fmtDur(s.ms), f1(s.speed), f1(s.maxTemp.toDouble())),
+                right = s.capMah?.let { "≈ $it mAh" }, rightColor = p.sub, frac = (s.to / 100f))
+        }
+        Hint(stringResource(R.string.charge_hint))
+    }
+}
+
+@Composable
+fun DailyCard() {
+    val days = Hub.daily
+    NowCard(stringResource(R.string.daily_title), stringResource(R.string.daily_sub)) {
+        if (days.isEmpty()) { Hint(stringResource(R.string.daily_none)); return@NowCard }
+        val scr = days.mapNotNull { it.screenMs }
+        if (scr.size >= 2) KV(stringResource(R.string.daily_avg), fmtDur(scr.drop(1).ifEmpty { scr }.average().toLong()))
+        val mx = days.maxOf { it.used }.coerceAtLeast(1.0)
+        days.forEach { d ->
+            RowItem(Daily.dayName(d.day), stringResource(R.string.daily_row_sub, f1(d.used), f1(d.charged)),
+                right = d.screenMs?.let { fmtDur(it) } ?: "-", frac = (d.used / mx).toFloat())
+        }
+        Hint(stringResource(R.string.daily_hint))
     }
 }

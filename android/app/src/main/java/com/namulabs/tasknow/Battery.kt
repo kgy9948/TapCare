@@ -104,7 +104,7 @@ object Samples {
 }
 
 class SampleJob : JobService() {
-    override fun onStartJob(p: JobParameters?): Boolean { App.bg.execute { try { Samples.record(this) } catch (e: Throwable) { android.util.Log.e("TaskNow", "sample job failed", e); Hub.lastError = "sample job: $e".take(300) } finally { jobFinished(p, false) } }; return true }
+    override fun onStartJob(p: JobParameters?): Boolean { App.bg.execute { try { Samples.record(this); Widget.update(this) } catch (e: Throwable) { android.util.Log.e("TaskNow", "sample job failed", e); Hub.lastError = "sample job: $e".take(300) } finally { jobFinished(p, false) } }; return true }
     override fun onStopJob(p: JobParameters?) = false
     companion object {
         fun schedule(c: Context) {

@@ -28,6 +28,8 @@ object Hub {
     var bat by mutableStateOf<BatNow?>(null)
     var samples by mutableStateOf<List<Sample>>(emptyList())
     var drain by mutableStateOf<Drain?>(null)
+    var charges by mutableStateOf<List<ChargeSession>>(emptyList())
+    var daily by mutableStateOf<List<DayStat>>(emptyList())
 
     var win by mutableIntStateOf(0)                 // 0 = 24시간 · 1 = 3일 · 2 = 7일
     val winMs get() = longArrayOf(86_400_000L, 3 * 86_400_000L, 7 * 86_400_000L)[win]
@@ -81,6 +83,9 @@ object Hub {
         val now = System.currentTimeMillis()
         val scr = if (Access.usage(c)) try { Usage.collect(c, now - 14 * 86_400_000L, now).screenOn } catch (_: Exception) { null } else null
         drain = DrainCalc.analyze(s, scr, now - 7 * 86_400_000L)
+        charges = try { Charges.sessions(s) } catch (_: Exception) { emptyList() }
+        daily = try { Daily.compute(s, scr, now) } catch (_: Exception) { emptyList() }
+        Widget.update(c)
     }
 
     fun loadUsage(c: Context) {

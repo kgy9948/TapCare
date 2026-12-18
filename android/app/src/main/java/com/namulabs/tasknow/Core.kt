@@ -44,6 +44,7 @@ class App : Application() {
             prev?.uncaughtException(t, e)
         }
         Prefs.init(this)
+        Labs.init(this)
         Hub.ctx = applicationContext
         SampleJob.schedule(this)
         // 앱이 살아 있는 동안엔 화면 켜짐/꺼짐 · 충전기 연결 순간도 기록 (그래프 정확도)
@@ -52,7 +53,7 @@ class App : Application() {
             addAction(Intent.ACTION_POWER_CONNECTED); addAction(Intent.ACTION_POWER_DISCONNECTED)
         }
         registerReceiver(object : BroadcastReceiver() {
-            override fun onReceive(c: Context, i: Intent) { safe("screen/power sample") { Samples.record(c.applicationContext) } }
+            override fun onReceive(c: Context, i: Intent) { safe("screen/power sample") { Samples.record(c.applicationContext); Widget.update(c.applicationContext) } }
         }, f)
         safe("startup") { Samples.record(this); Trash.purgeOld(this) }
     }

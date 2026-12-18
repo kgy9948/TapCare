@@ -54,7 +54,7 @@ class MainActivity : ComponentActivity() {
             NowTheme(dark) { Root() }
         }
     }
-    override fun onResume() { super.onResume(); Hub.tick++; Hub.refreshBattery(this) }
+    override fun onResume() { super.onResume(); Hub.tick++; Hub.refreshBattery(this); if (Labs.needService) Labs.sync(this) }
 }
 
 private class Tab(val title: String, val icon: ImageVector)
