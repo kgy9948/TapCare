@@ -39,6 +39,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(base: Context) { super.attachBaseContext(Lang.wrap(base)) }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -51,7 +52,7 @@ class MainActivity : ComponentActivity() {
                     navigationBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT) { dark })
                 onDispose {}
             }
-            NowTheme(dark) { Root() }
+            NowTheme(dark) { if (Setup.show) SetupWizard { Setup.show = false } else Root() }
         }
     }
     override fun onResume() { super.onResume(); Hub.tick++; Hub.refreshBattery(this); if (Labs.needService) Labs.sync(this) }

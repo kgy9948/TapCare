@@ -68,6 +68,7 @@ object Labs {
 }
 
 class LabService : Service() {
+    override fun attachBaseContext(base: Context) { super.attachBaseContext(Lang.wrap(base)) }
     private var lastText = ""; private var lastNotif = 0L
     private var chargeSent = false; private var heatSent = false; private var lastClean = 0L
     private var offAt = 0L; private var offPct = -1f

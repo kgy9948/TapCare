@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.5.0 — 2026-12-18
+- 새 기능: **처음 설정 마법사** — 처음 켤 때 5단계로: ① 모양 (테마 자동 · 심플 라이트 · 심플 다크, 언어 자동 · 한국어 · English) → ② 권한 (사용 정보 접근 · 정밀 분석(Shizuku 로 허용 또는 adb 명령 복사) · 모든 파일 접근 · 알림 — 각각 왜 필요한지와 허용 상태) → ③ 핵심 옵션 (배터리 기록 간격 · 휴지통 사용 · 메모리 정리에 시스템 앱 포함 · 홈 화면 위젯) → ④ 🧪 실험실 (켤 수 있고, 시스템 튜닝은 원래의 경고 창을 그대로 거침) → ⑤ 요약
+  - 모든 단계 건너뛰기 가능, 지금 값이 그대로 보여 아무것도 안 고르면 동작이 바뀌지 않음. 한 번 뜨면(중간에 닫아도) 다시 뜨지 않고, 업데이트해도 다시 뜨지 않음
+  - **설정 › 처음 설정 다시** 로 언제든 다시 열기
+- 새 기능: **언어 선택** (설정 · 처음 설정) — 자동(폰 언어) · 한국어 · English. 실험실 알림도 고른 언어로 (예전 화면 일부는 아직 한국어로만)
+
+---
+
+- New: **First-run setup** — 5 steps the first time you open TaskNow: ① Look (theme auto / simple light / simple dark, language auto / 한국어 / English) → ② Permissions (usage access, deep analysis via Shizuku or a copied adb command, all files access, notifications — each with why it's needed and whether it's allowed) → ③ Key options (battery log interval, use trash, include system apps in memory cleanup, home screen widget) → ④ 🧪 Labs (turn things on; system tuning still goes through its full warning dialog) → ⑤ Summary
+  - Every step can be skipped and shows the current values, so changing nothing changes nothing. It shows once (even if you close it halfway) and doesn't come back after updates
+  - **Settings › Run setup again** opens it any time
+- New: **Language choice** (Settings and setup) — auto (phone language), 한국어 or English. Labs notifications follow it too (some older screens are still Korean only)
+
 ## 1.4.0 — 2026-12-18
 - 🧪 실험실 새 기능: **화면 켜면 대기 소모 알림** — 화면이 30분 넘게 꺼져 있었다면 켤 때 그동안 쓴 배터리 · 시간당 소모 · 정상 여부를 알림
 - 🧪 실험실 › **시스템 튜닝** (새 칸 · 모두 기본 꺼짐) — Android 설정 값을 직접 바꾸는 실험. 켤 때 경고 창(바꾸는 키 · 지금 값 → 새 값 · 생길 수 있는 문제 · 되돌리는 법)에서 '이해했고 켭니다'를 눌러야 켜지고, 바꾸기 전 원래 값을 저장해 끄면 정확히 되돌림 (원래 없던 값은 지움). 원래 값을 읽지 못하면 아무것도 바꾸지 않음

@@ -116,6 +116,8 @@ fun SettingsScreen() {
                     Prefs.theme = arrayOf("auto", "light", "dark")[it]; Prefs.save() }
             }
         }
+        item { LangCard() }
+        item { SetupAgainCard() }
         item {
             NowCard("배터리 기록", "잔량을 주기적으로 적어 화면 켜짐/꺼짐 소모를 계산해요. 기록 자체는 거의 배터리를 안 써요.") {
                 Choice(listOf("끔", "15분", "30분", "1시간"), when (Prefs.sampleMin) { 0 -> 0; 30 -> 2; 60 -> 3; else -> 1 }) {

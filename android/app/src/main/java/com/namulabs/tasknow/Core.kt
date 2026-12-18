@@ -45,6 +45,7 @@ class App : Application() {
         }
         Prefs.init(this)
         Labs.init(this)
+        Setup.init(this)
         Hub.ctx = applicationContext
         SampleJob.schedule(this)
         // 앱이 살아 있는 동안엔 화면 켜짐/꺼짐 · 충전기 연결 순간도 기록 (그래프 정확도)
