@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6.0 (2026-12-22) — 부팅 애니메이션 · Startup animation
+- **앱을 켤 때 짧은 부팅 애니메이션**: 배터리가 그려지고 차오릅니다. 이어서 로고 자리에서 원이 열리며 바로 앱 화면이 나옵니다 (약 1.5초)
+- **끄기**: 설정 › 테마 의 부팅 애니메이션 스위치. 화면을 누르면 건너뛰고, 휴대폰의 애니메이션을 꺼 두었으면 나오지 않습니다
+
+---
+- **A short startup animation**: the battery is drawn and fills up, then a circle opens from the logo onto the app (about 1.5 s)
+- **Turn it off** with the switch in Settings › Theme. Tap the screen to skip it. It does not play when animations are off on the phone
+
 ## 1.5.0 — 2026-12-18
 - 새 기능: **처음 설정 마법사** — 처음 켤 때 5단계로: ① 모양 (테마 자동 · 심플 라이트 · 심플 다크, 언어 자동 · 한국어 · English) → ② 권한 (사용 정보 접근 · 정밀 분석(Shizuku 로 허용 또는 adb 명령 복사) · 모든 파일 접근 · 알림 — 각각 왜 필요한지와 허용 상태) → ③ 핵심 옵션 (배터리 기록 간격 · 휴지통 사용 · 메모리 정리에 시스템 앱 포함 · 홈 화면 위젯) → ④ 🧪 실험실 (켤 수 있고, 시스템 튜닝은 원래의 경고 창을 그대로 거침) → ⑤ 요약
   - 모든 단계 건너뛰기 가능, 지금 값이 그대로 보여 아무것도 안 고르면 동작이 바뀌지 않음. 한 번 뜨면(중간에 닫아도) 다시 뜨지 않고, 업데이트해도 다시 뜨지 않음
