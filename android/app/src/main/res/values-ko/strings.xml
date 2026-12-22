@@ -184,4 +184,5 @@
     <string name="setup_again">처음 설정 다시</string>
     <string name="setup_again_sub">테마 · 언어 · 권한 · 핵심 옵션 · 실험실을 단계별로</string>
     <string name="setup_again_btn">설정 마법사 열기</string>
+    <string name="boot_anim">앱을 켤 때 부팅 애니메이션 보기</string>
 </resources>

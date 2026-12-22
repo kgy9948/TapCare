@@ -114,6 +114,11 @@ fun SettingsScreen() {
             NowCard("테마") {
                 Choice(listOf("자동 (시스템)", "심플 라이트", "심플 다크"), when (Prefs.theme) { "light" -> 1; "dark" -> 2; else -> 0 }) {
                     Prefs.theme = arrayOf("auto", "light", "dark")[it]; Prefs.save() }
+                var boot by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(NowBoot.wanted(c)) }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.boot_anim), Modifier.weight(1f), color = p.text)
+                    Switch(boot, { boot = it; NowBoot.setWanted(c, it) })
+                }
             }
         }
         item { LangCard() }

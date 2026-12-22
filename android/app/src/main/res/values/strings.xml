@@ -184,4 +184,5 @@
     <string name="setup_again">Run setup again</string>
     <string name="setup_again_sub">Theme, language, permissions, key options and Labs step by step</string>
     <string name="setup_again_btn">Open setup</string>
+    <string name="boot_anim">Play the startup animation when the app opens</string>
 </resources>

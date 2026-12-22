@@ -54,6 +54,7 @@ class MainActivity : ComponentActivity() {
             }
             NowTheme(dark) { if (Setup.show) SetupWizard { Setup.show = false } else Root() }
         }
+        NowBoot.play(this, savedInstanceState, when (Prefs.theme) { "dark" -> true; "light" -> false; else -> NowBoot.systemDark(this) })
     }
     override fun onResume() { super.onResume(); Hub.tick++; Hub.refreshBattery(this); if (Labs.needService) Labs.sync(this) }
 }
