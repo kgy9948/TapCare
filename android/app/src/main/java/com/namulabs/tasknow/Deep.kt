@@ -25,7 +25,7 @@ object Deep {
         p.waitFor(2, TimeUnit.SECONDS)
         if (first.startsWith("Permission Denial")) denied = first else if (n > 5) denied = null
         n > 5
-    } catch (e: Exception) { android.util.Log.w("TaskNow", "dumpsys ${args.joinToString(" ")} failed: $e"); false }
+    } catch (e: Exception) { android.util.Log.w("TapCare", "dumpsys ${args.joinToString(" ")} failed: $e"); false }
 
     fun durMs(s: String): Long {
         var t = 0L

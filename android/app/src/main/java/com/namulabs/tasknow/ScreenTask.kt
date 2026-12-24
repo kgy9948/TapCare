@@ -51,7 +51,7 @@ private fun ProcessView() {
         var first = true
         while (live) {
             runCatching { withContext(Dispatchers.IO) { TaskMgr.snapshot(c, true) } }
-                .onSuccess { snap = it }.onFailure { android.util.Log.e("TaskNow", "process snapshot failed", it) }
+                .onSuccess { snap = it }.onFailure { android.util.Log.e("TapCare", "process snapshot failed", it) }
             first = false; delay(3000)
         }
     }
@@ -77,7 +77,7 @@ private fun ProcessView() {
                     Text(ADB_GRANT, fontSize = 12.5.sp, color = p.accent); NowButton("명령 복사") { c.copyText(ADB_GRANT) }
                     BtnRow { ShizukuButton() }
                     ShizukuNote()
-                    Hint("Shizuku 로 허용하거나, PC 에 폰을 연결하고 위 명령을 한 번 실행한 뒤 TaskNow 를 다시 여세요.")
+                    Hint("Shizuku 로 허용하거나, PC 에 폰을 연결하고 위 명령을 한 번 실행한 뒤 TapCare 를 다시 여세요.")
                 }
             }
             return@Page
@@ -211,7 +211,7 @@ private fun PerfView() {
                     cpuTot = t
                 }
             }
-        }.onFailure { android.util.Log.e("TaskNow", "perf sample failed", it) }
+        }.onFailure { android.util.Log.e("TapCare", "perf sample failed", it) }
             n++; delay(1000)
         }
     }

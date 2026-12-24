@@ -2,7 +2,7 @@
 <resources>
     <!-- Charging history -->
     <string name="charge_title">Charging history</string>
-    <string name="charge_sub">Last 14 days · from plug-in to unplug (from TaskNow\'s battery log)</string>
+    <string name="charge_sub">Last 14 days · from plug-in to unplug (from TapCare\'s battery log)</string>
     <string name="charge_none">No charging sessions yet. Plug in and unplug once and they\'ll show up here.</string>
     <string name="charge_count">Charges</string>
     <string name="charge_count_val">%1$d · avg %2$s%%/h</string>
@@ -22,8 +22,8 @@
     <string name="daily_hint">Battery used adds up every drop while not charging. Screen time needs usage access.</string>
     <!-- Report -->
     <string name="report_btn">Share diagnostic report</string>
-    <string name="report_subject">TaskNow diagnostic report</string>
-    <string name="r_title">TaskNow %1$s diagnostic report · %2$s</string>
+    <string name="report_subject">TapCare diagnostic report</string>
+    <string name="r_title">TapCare %1$s diagnostic report · %2$s</string>
     <string name="r_device">Device: %1$s · Android %2$s</string>
     <string name="r_battery">Battery: %1$s%% · %2$s · %3$s°C · %4$d mV · health %5$s</string>
     <string name="r_capacity">Estimated full capacity: %1$d mAh (design %2$s)</string>
@@ -38,14 +38,14 @@
     <string name="r_none">none</string>
     <string name="r_memory">Memory: %1$s / %2$s used</string>
     <string name="r_storage">Storage: %1$s / %2$s used</string>
-    <string name="r_footer">TaskNow has no internet permission. This report only leaves your phone when you share it.</string>
+    <string name="r_footer">TapCare has no internet permission. This report only leaves your phone when you share it.</string>
     <!-- Widget -->
     <string name="widget_desc">Battery, screen-off drain, RAM and free storage at a glance</string>
     <string name="widget_title">Home screen widget</string>
     <string name="widget_sub">Shows battery, screen-off drain, temperature, RAM and free storage on your home screen. Updates with every battery log, when the screen turns on and when you open the app.</string>
     <string name="widget_add">Add to home screen</string>
     <string name="widget_added">The widget is on your home screen</string>
-    <string name="widget_unsupported">This launcher can\'t add widgets directly. Long-press your home screen, open Widgets and pick TaskNow.</string>
+    <string name="widget_unsupported">This launcher can\'t add widgets directly. Long-press your home screen, open Widgets and pick TapCare.</string>
     <string name="w_charging">Charging</string>
     <string name="w_on_battery">On battery</string>
     <string name="w_off_rate">Idle %1$s%%/h</string>
@@ -64,13 +64,13 @@
     <string name="lab_clean">Auto memory clean on screen off</string>
     <string name="lab_clean_desc">Clears background apps when the screen turns off (at most once every 30 minutes)</string>
     <string name="lab_clean_confirm_title">Turn on auto memory clean?</string>
-    <string name="lab_clean_confirm">Every time the screen turns off (at most once every 30 minutes), TaskNow ends other apps\' background processes. Messenger notifications may arrive late, music or navigation may stop, and apps restarting can use more battery.</string>
+    <string name="lab_clean_confirm">Every time the screen turns off (at most once every 30 minutes), TapCare ends other apps\' background processes. Messenger notifications may arrive late, music or navigation may stop, and apps restarting can use more battery.</string>
     <string name="lab_turn_on">Turn on</string>
     <string name="lab_cancel">Cancel</string>
-    <string name="labs_note">While any of these is on, TaskNow keeps running with an ongoing notification. Turn them all off and it stops right away. No alerts? Check TaskNow\'s notification permission.</string>
+    <string name="labs_note">While any of these is on, TapCare keeps running with an ongoing notification. Turn them all off and it stops right away. No alerts? Check TapCare\'s notification permission.</string>
     <string name="ch_live">Labs ongoing notification</string>
     <string name="ch_alert">Labs alerts</string>
-    <string name="lab_running">TaskNow Labs running</string>
+    <string name="lab_running">TapCare Labs running</string>
     <string name="lab_running_sub">Watching charge limit, heat and auto clean</string>
     <string name="live_title">%1$d%% · %2$s</string>
     <string name="live_text">%1$s mA · %2$s°C · %3$s mV</string>
@@ -89,13 +89,13 @@
     <string name="dur_hm">%1$dh %2$dm</string>
     <string name="dur_m">%1$d min</string>
     <string name="lab_sys_title">System tuning</string>
-    <string name="lab_sys_warn">These change Android system settings directly. Before turning one on you see exactly what changes; the original values are saved and put back exactly when you turn it off. Always press \'Undo all\' before uninstalling TaskNow or clearing its data.</string>
+    <string name="lab_sys_warn">These change Android system settings directly. Before turning one on you see exactly what changes; the original values are saved and put back exactly when you turn it off. Always press \'Undo all\' before uninstalling TapCare or clearing its data.</string>
     <string name="lab_perm">System settings permission</string>
     <string name="lab_perm_yes">Allowed</string>
     <string name="lab_perm_no">Off · allow via PC (adb) or Shizuku</string>
     <string name="lab_perm_how">How to allow</string>
     <string name="lab_perm_title">System settings permission needed</string>
-    <string name="lab_perm_body">System tuning needs the WRITE_SECURE_SETTINGS permission. Connect the phone to a PC and run the command below once, or press \'Allow with Shizuku\' if Shizuku is running. It stays allowed until you uninstall TaskNow.</string>
+    <string name="lab_perm_body">System tuning needs the WRITE_SECURE_SETTINGS permission. Connect the phone to a PC and run the command below once, or press \'Allow with Shizuku\' if Shizuku is running. It stays allowed until you uninstall TapCare.</string>
     <string name="lab_perm_shizuku">Allow with Shizuku</string>
     <string name="lab_perm_ok">System settings permission allowed.</string>
     <string name="lab_copy_cmd">Copy command</string>
@@ -151,12 +151,12 @@
     <string name="setup_granted">Allowed</string>
     <string name="setup_not_granted">Off</string>
     <string name="setup_allow">Allow</string>
-    <string name="setup_perm_intro">TaskNow has no internet permission; everything is analyzed on the phone. Each permission is optional — without it, only the screens that need it are limited. You can allow them later in Settings › Permissions.</string>
+    <string name="setup_perm_intro">TapCare has no internet permission; everything is analyzed on the phone. Each permission is optional — without it, only the screens that need it are limited. You can allow them later in Settings › Permissions.</string>
     <string name="setup_p_usage">Usage access</string>
-    <string name="setup_p_usage_why">Needed to see which apps use battery and data, how long they ran with the screen off, app sizes and last use. Turn on TaskNow in the list that opens.</string>
+    <string name="setup_p_usage_why">Needed to see which apps use battery and data, how long they ran with the screen off, app sizes and last use. Turn on TapCare in the list that opens.</string>
     <string name="setup_p_deep">Deep analysis (DUMP)</string>
     <string name="setup_p_deep_why">Optional. Adds per-app battery mAh, wakeups, Samsung device-care logs, and processes / CPU / memory / temperatures in the Task tab.</string>
-    <string name="setup_p_deep_how">Android only lets a shell grant this. Either start Shizuku (wireless debugging, no PC) and press \'Allow with Shizuku\', or run the adb command below once from a PC. It stays allowed until you uninstall TaskNow.</string>
+    <string name="setup_p_deep_how">Android only lets a shell grant this. Either start Shizuku (wireless debugging, no PC) and press \'Allow with Shizuku\', or run the adb command below once from a PC. It stays allowed until you uninstall TapCare.</string>
     <string name="setup_shizuku_get">Get Shizuku</string>
     <string name="setup_shizuku_open">Open Shizuku</string>
     <string name="setup_shizuku_busy">Allowing…</string>
@@ -173,10 +173,10 @@
     <string name="setup_hour1">1 hour</string>
     <string name="setup_o_clean">Cleanup</string>
     <string name="setup_o_trash">Use trash</string>
-    <string name="setup_o_trash_sub">Deleted files go to TaskNow\'s trash first. Off deletes permanently right away.</string>
+    <string name="setup_o_trash_sub">Deleted files go to TapCare\'s trash first. Off deletes permanently right away.</string>
     <string name="setup_o_sys">Include system apps in memory cleanup</string>
     <string name="setup_o_sys_sub">Also ends background system apps. They may restart on their own.</string>
-    <string name="setup_o_note">These are the current values — leave them as they are to keep TaskNow working as before.</string>
+    <string name="setup_o_note">These are the current values — leave them as they are to keep TapCare working as before.</string>
     <string name="setup_labs_intro">Labs are experiments, all off by default. Turn on what you\'d like to try; features that change Android settings show their full warning first.</string>
     <string name="setup_summary">Summary</string>
     <string name="setup_labs_on">%1$d on</string>

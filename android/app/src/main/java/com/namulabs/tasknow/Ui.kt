@@ -37,15 +37,15 @@ class Pal(
 )
 private fun c(rgb: Long) = Color(0xFF000000 or rgb)
 val SimpleLight = Pal(false, c(0xF5F6FA), c(0xFFFFFF), c(0xF0F1F6), c(0xE3E5EC), c(0x15171C), c(0x6A6F7E),
-    c(0x0A84A0), c(0xDDF3F8), c(0x05617A), c(0xDC3545), c(0xD98E00), c(0x2E9E4F), c(0x2F74D0))
+    c(0x6B3FD4), c(0xF0EBFB), c(0x5A34B5), c(0xDC3545), c(0xD98E00), c(0x2E9E4F), c(0x2F74D0))
 val SimpleDark = Pal(true, c(0x111215), c(0x1B1C21), c(0x24262D), c(0x2E3038), c(0xECECF1), c(0x9A9CAA),
-    c(0x3CCBE2), c(0x14282D), c(0xFFFFFF), c(0xFF5D6C), c(0xF2B035), c(0x4CC87A), c(0x6AA8FF))
+    c(0xA286E4), c(0x252136), c(0xFFFFFF), c(0xFF5D6C), c(0xF2B035), c(0x4CC87A), c(0x6AA8FF))
 val LocalPal = staticCompositionLocalOf { SimpleDark }
 val CardShape = RoundedCornerShape(16.dp)
 val CtlShape = RoundedCornerShape(11.dp)
 
 fun scheme(p: Pal) = if (p.dark)
-    darkColorScheme(primary = p.accent, onPrimary = Color.Black, primaryContainer = p.selBg, onPrimaryContainer = p.selText,
+    darkColorScheme(primary = p.accent, onPrimary = c(0x101114), primaryContainer = p.selBg, onPrimaryContainer = p.selText,
         secondaryContainer = p.selBg, onSecondaryContainer = p.selText,
         background = p.window, onBackground = p.text, surface = p.window, onSurface = p.text, surfaceContainer = p.surface,
         surfaceVariant = p.surface2, onSurfaceVariant = p.sub, outline = p.border, outlineVariant = p.border, error = p.danger)

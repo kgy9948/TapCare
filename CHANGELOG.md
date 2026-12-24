@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.7.0 (2026-12-25) — 새 이름 TapCare · New name: TapCare
+- **이름이 TapCare 로 바뀌었습니다** (옛 이름 TaskNow). 설정과 기록은 그대로 이어집니다. 배터리 기록, 휴지통, 위젯, 허용해 둔 권한도 그대로입니다.
+- **새 아이콘 · 시작 화면 · 색**: 아이콘과 시작 애니메이션을 새로 그리고, 버튼과 강조 색을 맞췄습니다.
+
+---
+- **TaskNow is now called TapCare.** Settings and history carry over, with your battery history, trash, widget and the permissions you allowed.
+- **New icon, start animation and colours**: buttons and highlights now match the new icon.
+
 ## 1.6.0 (2026-12-22) — 부팅 애니메이션 · Startup animation
 - **앱을 켤 때 짧은 부팅 애니메이션**: 배터리가 그려지고 차오릅니다. 이어서 로고 자리에서 원이 열리며 바로 앱 화면이 나옵니다 (약 1.5초)
 - **끄기**: 설정 › 테마 의 부팅 애니메이션 스위치. 화면을 누르면 건너뛰고, 휴대폰의 애니메이션을 꺼 두었으면 나오지 않습니다

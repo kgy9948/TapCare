@@ -170,18 +170,18 @@ fun SettingsScreen() {
                     NowButton("복사", primary = true) { c.copyText(listOfNotNull(crash, err).joinToString("\n\n")) }
                     if (crash != null) NowButton("기록 지우기") { java.io.File(c.filesDir, "last_crash.txt").delete(); Hub.tick++ }
                 }
-                Hint("TaskNow 는 인터넷 권한이 없어요. 모든 분석은 폰 안에서만 해요.")
+                Hint("TapCare 는 인터넷 권한이 없어요. 모든 분석은 폰 안에서만 해요.")
             }
         }
         item {
-            NowCard("정보", "TaskNow $ver · NAMU.LABS · MIT") {
+            NowCard("정보", "TapCare $ver · NAMU.LABS · MIT") {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     NowButton(stringResource(R.string.report_btn)) { Report.share(c) }
                     NowButton("웹사이트") { c.openUrl(SITE_URL) }; NowButton("GitHub") { c.openUrl(GITHUB_URL) }
                     NowButton("버그 리포트") {
-                        val body = "증상:\n\n\n---\nTaskNow $ver\n${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})\n" +
+                        val body = "증상:\n\n\n---\nTapCare $ver\n${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})\n" +
                             "사용 정보 ${Access.usage(c)} · 파일 ${Access.files()} · DUMP ${Access.dump(c)}"
-                        c.go(Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:$EMAIL?subject=" + android.net.Uri.encode("[TaskNow] 버그 리포트") + "&body=" + android.net.Uri.encode(body))))
+                        c.go(Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:$EMAIL?subject=" + android.net.Uri.encode("[TapCare] 버그 리포트") + "&body=" + android.net.Uri.encode(body))))
                     }
                     NowButton("이메일") { c.go(Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:$EMAIL"))) }
                     NowButton("X") { c.openUrl(X_URL) }; NowButton("후원") { c.openUrl(DONATE_URL) }

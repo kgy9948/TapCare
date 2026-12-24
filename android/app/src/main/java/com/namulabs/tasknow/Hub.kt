@@ -19,7 +19,7 @@ object Hub {
     /** 백그라운드 작업이 실패해도 앱이 꺼지지 않게: 기록만 남기고 계속 (마지막 오류는 설정 › 정보에서 볼 수 있게 보관) */
     var lastError by mutableStateOf<String?>(null)
     private val onError = kotlinx.coroutines.CoroutineExceptionHandler { _, e ->
-        android.util.Log.e("TaskNow", "background job failed", e)
+        android.util.Log.e("TapCare", "background job failed", e)
         lastError = e.toString().take(300)
     }
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default + onError)

@@ -157,7 +157,7 @@ object Widget {
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             v.setOnClickPendingIntent(R.id.w_root, pi)
             m.updateAppWidget(ids, v)
-        } catch (e: Throwable) { android.util.Log.e("TaskNow", "widget update failed", e) }
+        } catch (e: Throwable) { android.util.Log.e("TapCare", "widget update failed", e) }
     }
 
     /** 런처가 지원하면 '홈 화면에 추가' 창을 띄움 */

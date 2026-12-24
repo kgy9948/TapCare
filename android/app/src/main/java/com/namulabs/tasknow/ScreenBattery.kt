@@ -30,7 +30,7 @@ fun HomeScreen(goTab: (Int) -> Unit) {
     LaunchedEffect(tick) { mem = Mem.read(c); Hub.loadUsage(c); Hub.loadStorage(c); Hub.loadApps(c); if (dumpOk && !Hub.deepTried) Hub.loadDeep(c) }
     var sheet by remember { mutableStateOf<String?>(null) }
     Page {
-        if (!usageOk) item { NeedAccess("사용 정보 접근 허용", "어떤 앱이 배터리 · 데이터를 쓰는지, 앱 크기와 마지막 사용을 보려면 필요해요. 목록에서 TaskNow 를 켜 주세요.", "허용하러 가기") { c.go(Access.usageIntent()) } }
+        if (!usageOk) item { NeedAccess("사용 정보 접근 허용", "어떤 앱이 배터리 · 데이터를 쓰는지, 앱 크기와 마지막 사용을 보려면 필요해요. 목록에서 TapCare 를 켜 주세요.", "허용하러 가기") { c.go(Access.usageIntent()) } }
         if (!filesOk) item { NeedAccess("모든 파일 접근 허용", "큰 파일 · 중복 · 폴더 크기를 찾고 정리하려면 필요해요.", "허용하러 가기") { c.go(Access.filesIntent()) } }
         item {
             val b = Hub.bat
@@ -124,7 +124,7 @@ fun BatteryScreen() {
             }
         }
         item {
-            NowCard("잔량 기록", "TaskNow 가 ${Prefs.sampleMin}분마다 기록해요 · 초록 선 = 충전 중 · 회색 칸 = 화면 켜짐") {
+            NowCard("잔량 기록", "TapCare 가 ${Prefs.sampleMin}분마다 기록해요 · 초록 선 = 충전 중 · 회색 칸 = 화면 켜짐") {
                 Choice(listOf("12시간", "24시간", "3일", "7일"), range) { range = it }
                 val span = longArrayOf(12, 24, 72, 168)[range] * 3_600_000L; val now = System.currentTimeMillis()
                 val s = Hub.samples.filter { it.t >= now - span }

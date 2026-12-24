@@ -73,7 +73,7 @@ fun Root() {
     Scaffold(
         containerColor = p.window,
         topBar = {
-            TopAppBar(title = { Text(if (settings) "설정" else if (tab == 0) "TaskNow" else TABS[tab].title, fontWeight = FontWeight.Bold) },
+            TopAppBar(title = { Text(if (settings) "설정" else if (tab == 0) "TapCare" else TABS[tab].title, fontWeight = FontWeight.Bold) },
                 navigationIcon = { if (settings) IconButton({ settings = false }) { Icon(MIcons.Outlined.ArrowBack, "뒤로") } },
                 actions = { if (!settings) IconButton({ settings = true }) { Icon(MIcons.Outlined.Settings, "설정") } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = p.window))
@@ -170,16 +170,23 @@ fun AppSheet(pkg: String, onDismiss: () -> Unit) {
 }
 
 
-/** APK 를 다운로드/TaskNow 에 복사 */
+/** 다운로드 안의 폴더 이름: 옛 이름(TaskNow) 때부터 쓰던 폰은 그 폴더 그대로 */
+private fun apkFolder(c: Context): String {
+    val p = c.getSharedPreferences("tasknow", Context.MODE_PRIVATE)
+    return p.getString("apkFolder", null) ?: (if (isUpdate(c)) "TaskNow" else "TapCare").also { p.edit().putString("apkFolder", it).apply() }
+}
+private fun isUpdate(c: Context) = runCatching { c.packageManager.getPackageInfo(c.packageName, 0).let { it.lastUpdateTime > it.firstInstallTime } }.getOrDefault(false)
+
+/** APK 를 다운로드 안의 폴더에 복사 */
 fun saveApk(c: Context, a: AppItem): String = try {
     val name = "${a.label.replace(Regex("[\\\\/:*?\"<>|]"), "_")}-${a.version}.apk"
     if (Build.VERSION.SDK_INT >= 29) {
-        val v = ContentValues().apply { put(MediaStore.Downloads.DISPLAY_NAME, name); put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/TaskNow") }
+        val v = ContentValues().apply { put(MediaStore.Downloads.DISPLAY_NAME, name); put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/" + apkFolder(c)) }
         val uri = c.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v)!!
         c.contentResolver.openOutputStream(uri)!!.use { o -> File(a.sourceDir).inputStream().use { it.copyTo(o) } }
     } else {
-        val d = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "TaskNow").apply { mkdirs() }
+        val d = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), apkFolder(c)).apply { mkdirs() }
         File(a.sourceDir).copyTo(File(d, name), true)
     }
-    "다운로드/TaskNow/$name 에 저장했어요" + if (a.split) " (분할 APK 라 기본 파일만)" else ""
+    "다운로드/${apkFolder(c)}/$name 에 저장했어요" + if (a.split) " (분할 APK 라 기본 파일만)" else ""
 } catch (e: Exception) { "저장 실패: ${e.message}" }

@@ -63,7 +63,7 @@ object Labs {
     fun sync(c: Context) {
         val i = Intent(c, LabService::class.java)
         try { if (needService) ContextCompat.startForegroundService(c, i) else c.stopService(i) }
-        catch (e: Throwable) { android.util.Log.w("TaskNow", "lab service sync failed", e) }
+        catch (e: Throwable) { android.util.Log.w("TapCare", "lab service sync failed", e) }
     }
 }
 
@@ -75,7 +75,7 @@ class LabService : Service() {
     private val rx = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
             try { when (i.action) { Intent.ACTION_BATTERY_CHANGED -> onBattery(); Intent.ACTION_SCREEN_OFF -> onScreenOff(); Intent.ACTION_SCREEN_ON -> onScreenOn() } }
-            catch (e: Throwable) { android.util.Log.e("TaskNow", "lab receiver failed", e); Hub.lastError = "lab: $e".take(300) }
+            catch (e: Throwable) { android.util.Log.e("TapCare", "lab receiver failed", e); Hub.lastError = "lab: $e".take(300) }
         }
     }
     private val nm get() = getSystemService(NotificationManager::class.java)

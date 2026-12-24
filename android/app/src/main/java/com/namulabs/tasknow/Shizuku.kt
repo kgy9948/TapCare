@@ -45,7 +45,7 @@ object ShizukuGrant {
     private val listener = Shizuku.OnRequestPermissionResultListener { code, result ->
         if (code != REQ) return@OnRequestPermissionResultListener
         if (result == PackageManager.PERMISSION_GRANTED) pending?.let { ctx -> pendingAction?.invoke(ctx) ?: grant(ctx) }
-        else { busy = false; message = "Shizuku 에서 TaskNow 를 허용하지 않았어요." }
+        else { busy = false; message = "Shizuku 에서 TapCare 를 허용하지 않았어요." }
         pending = null; pendingAction = null
     }
     private var pending: Context? = null

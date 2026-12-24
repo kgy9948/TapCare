@@ -22,8 +22,8 @@ const val PKG = "com.namulabs.tasknow"
 const val EMAIL = "kgy9948@naver.com"
 const val X_URL = "https://x.com/daenamu_Labs"
 const val DONATE_URL = "https://kgy9948.github.io/#support"
-const val SITE_URL = "https://kgy9948.github.io/TaskNow/"
-const val GITHUB_URL = "https://github.com/kgy9948/TaskNow"
+const val SITE_URL = "https://kgy9948.github.io/TapCare/"
+const val GITHUB_URL = "https://github.com/kgy9948/TapCare"
 // PC 없이: Shizuku 로 같은 허용을 폰 안에서 (Shizuku.kt)
 // Android 14+ 는 dumpsys 에 DUMP 와 '사용 정보' 권한(PACKAGE_USAGE_STATS) 둘 다 요구 — 설정의 사용 정보 접근 허용만으로는 부족한 폰이 있음
 const val ADB_GRANT = "adb shell \"pm grant $PKG android.permission.DUMP; pm grant $PKG android.permission.PACKAGE_USAGE_STATS\""
@@ -39,7 +39,7 @@ class App : Application() {
             try {
                 val sw = java.io.StringWriter(); e.printStackTrace(java.io.PrintWriter(sw))
                 java.io.File(filesDir, "last_crash.txt").writeText(
-                    "${java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(java.util.Date())} · TaskNow ${runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull()} · Android ${android.os.Build.VERSION.RELEASE} · ${android.os.Build.MODEL}\nthread ${t.name}\n${sw.toString().take(6000)}")
+                    "${java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(java.util.Date())} · TapCare ${runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull()} · Android ${android.os.Build.VERSION.RELEASE} · ${android.os.Build.MODEL}\nthread ${t.name}\n${sw.toString().take(6000)}")
             } catch (_: Throwable) {}
             prev?.uncaughtException(t, e)
         }
@@ -62,7 +62,7 @@ class App : Application() {
         val bg = Executors.newSingleThreadExecutor()
         /** 백그라운드에서 실패해도 앱 전체가 꺼지지 않게 (기록만 남김) */
         fun safe(what: String, block: () -> Unit) = bg.execute {
-            try { block() } catch (e: Throwable) { android.util.Log.e("TaskNow", "$what failed", e); Hub.lastError = "$what: $e".take(300) }
+            try { block() } catch (e: Throwable) { android.util.Log.e("TapCare", "$what failed", e); Hub.lastError = "$what: $e".take(300) }
         }
     }
 }
@@ -116,5 +116,5 @@ fun appInfoIntent(pkg: String) = Intent(Settings.ACTION_APPLICATION_DETAILS_SETT
 fun uninstallIntent(pkg: String) = Intent(Intent.ACTION_DELETE, Uri.parse("package:$pkg"))
 fun Context.copyText(s: String) {
     val cm = getSystemService(android.content.ClipboardManager::class.java)
-    cm.setPrimaryClip(android.content.ClipData.newPlainText("TaskNow", s)); toast("복사했어요")
+    cm.setPrimaryClip(android.content.ClipData.newPlainText("TapCare", s)); toast("복사했어요")
 }

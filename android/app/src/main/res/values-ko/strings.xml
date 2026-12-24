@@ -2,7 +2,7 @@
 <resources>
     <!-- 충전 기록 -->
     <string name="charge_title">충전 기록</string>
-    <string name="charge_sub">최근 14일 · 꽂은 순간부터 뽑을 때까지 (TaskNow 잔량 기록 기준)</string>
+    <string name="charge_sub">최근 14일 · 꽂은 순간부터 뽑을 때까지 (TapCare 잔량 기록 기준)</string>
     <string name="charge_none">아직 충전 기록이 없어요. 충전기를 한 번 꽂았다 빼면 나타나요.</string>
     <string name="charge_count">충전 횟수</string>
     <string name="charge_count_val">%1$d회 · 평균 %2$s%%/시간</string>
@@ -22,8 +22,8 @@
     <string name="daily_hint">쓴 배터리는 충전 중이 아닐 때 줄어든 잔량을 더한 값이에요. 화면 시간은 사용 정보 접근이 허용돼야 보여요.</string>
     <!-- 진단 보고서 -->
     <string name="report_btn">진단 보고서 공유</string>
-    <string name="report_subject">TaskNow 진단 보고서</string>
-    <string name="r_title">TaskNow %1$s 진단 보고서 · %2$s</string>
+    <string name="report_subject">TapCare 진단 보고서</string>
+    <string name="r_title">TapCare %1$s 진단 보고서 · %2$s</string>
     <string name="r_device">기기: %1$s · Android %2$s</string>
     <string name="r_battery">배터리: %1$s%% · %2$s · %3$s°C · %4$d mV · 건강 %5$s</string>
     <string name="r_capacity">추정 완충 용량: %1$d mAh (설계 %2$s)</string>
@@ -38,14 +38,14 @@
     <string name="r_none">없음</string>
     <string name="r_memory">메모리: %1$s / %2$s 사용</string>
     <string name="r_storage">저장 공간: %1$s / %2$s 사용</string>
-    <string name="r_footer">TaskNow 는 인터넷 권한이 없어요. 이 보고서는 직접 공유할 때만 폰 밖으로 나가요.</string>
+    <string name="r_footer">TapCare 는 인터넷 권한이 없어요. 이 보고서는 직접 공유할 때만 폰 밖으로 나가요.</string>
     <!-- 위젯 -->
     <string name="widget_desc">배터리 · 화면 꺼짐 소모 · RAM · 저장 공간 여유를 한눈에</string>
     <string name="widget_title">홈 화면 위젯</string>
     <string name="widget_sub">배터리 · 화면 꺼짐 소모 · 온도 · RAM · 저장 공간 여유를 홈 화면에 보여 줘요. 배터리 기록 때마다 · 화면을 켤 때 · 앱을 열 때 갱신돼요.</string>
     <string name="widget_add">홈 화면에 추가</string>
     <string name="widget_added">위젯이 홈 화면에 있어요</string>
-    <string name="widget_unsupported">이 런처는 바로 추가를 지원하지 않아요. 홈 화면을 길게 눌러 위젯에서 TaskNow 를 고르세요.</string>
+    <string name="widget_unsupported">이 런처는 바로 추가를 지원하지 않아요. 홈 화면을 길게 눌러 위젯에서 TapCare 를 고르세요.</string>
     <string name="w_charging">충전 중</string>
     <string name="w_on_battery">배터리 사용 중</string>
     <string name="w_off_rate">꺼짐 %1$s%%/시간</string>
@@ -67,10 +67,10 @@
     <string name="lab_clean_confirm">화면이 꺼질 때마다(30분에 한 번까지) 다른 앱의 백그라운드 프로세스를 끝내요. 메신저 알림이 늦거나, 음악 · 내비가 멈추거나, 앱이 다시 켜지면서 배터리를 더 쓸 수 있어요.</string>
     <string name="lab_turn_on">켜기</string>
     <string name="lab_cancel">취소</string>
-    <string name="labs_note">하나라도 켜면 TaskNow 가 상주 알림과 함께 계속 실행돼요. 모두 끄면 바로 멈춰요. 알림이 안 오면 TaskNow 알림 권한을 확인하세요.</string>
+    <string name="labs_note">하나라도 켜면 TapCare 가 상주 알림과 함께 계속 실행돼요. 모두 끄면 바로 멈춰요. 알림이 안 오면 TapCare 알림 권한을 확인하세요.</string>
     <string name="ch_live">실험실 상주 알림</string>
     <string name="ch_alert">실험실 경고</string>
-    <string name="lab_running">TaskNow 실험실 실행 중</string>
+    <string name="lab_running">TapCare 실험실 실행 중</string>
     <string name="lab_running_sub">충전 한도 · 발열 · 자동 정리를 지켜보는 중</string>
     <string name="live_title">%1$d%% · %2$s</string>
     <string name="live_text">%1$s mA · %2$s°C · %3$s mV</string>
@@ -151,9 +151,9 @@
     <string name="setup_granted">허용됨</string>
     <string name="setup_not_granted">꺼짐</string>
     <string name="setup_allow">허용하러 가기</string>
-    <string name="setup_perm_intro">TaskNow 는 인터넷 권한이 없어요. 모든 분석은 폰 안에서만 해요. 권한은 모두 선택이고, 없으면 그 권한이 필요한 화면만 제한돼요. 나중에 설정 › 권한에서도 허용할 수 있어요.</string>
+    <string name="setup_perm_intro">TapCare 는 인터넷 권한이 없어요. 모든 분석은 폰 안에서만 해요. 권한은 모두 선택이고, 없으면 그 권한이 필요한 화면만 제한돼요. 나중에 설정 › 권한에서도 허용할 수 있어요.</string>
     <string name="setup_p_usage">사용 정보 접근</string>
-    <string name="setup_p_usage_why">어떤 앱이 배터리 · 데이터를 쓰는지, 화면 꺼진 동안 얼마나 돌았는지, 앱 크기와 마지막 사용을 보려면 필요해요. 열리는 목록에서 TaskNow 를 켜 주세요.</string>
+    <string name="setup_p_usage_why">어떤 앱이 배터리 · 데이터를 쓰는지, 화면 꺼진 동안 얼마나 돌았는지, 앱 크기와 마지막 사용을 보려면 필요해요. 열리는 목록에서 TapCare 를 켜 주세요.</string>
     <string name="setup_p_deep">정밀 분석 (DUMP)</string>
     <string name="setup_p_deep_why">선택. 앱별 배터리 mAh · 깨우기 · 삼성 기기 관리 기록, 작업 탭의 프로세스 · CPU · 메모리 · 온도가 더 보여요.</string>
     <string name="setup_p_deep_how">Android 는 이 권한을 셸만 줄 수 있게 해요. Shizuku 를 무선 디버깅으로 시작(PC 필요 없음)한 뒤 \'Shizuku 로 허용\'을 누르거나, PC 에서 아래 adb 명령을 한 번 실행하세요. 앱을 지우기 전까지 유지돼요.</string>
@@ -173,10 +173,10 @@
     <string name="setup_hour1">1시간</string>
     <string name="setup_o_clean">정리</string>
     <string name="setup_o_trash">휴지통 사용</string>
-    <string name="setup_o_trash_sub">지운 파일을 먼저 TaskNow 휴지통으로 옮겨요. 끄면 바로 영구 삭제돼요.</string>
+    <string name="setup_o_trash_sub">지운 파일을 먼저 TapCare 휴지통으로 옮겨요. 끄면 바로 영구 삭제돼요.</string>
     <string name="setup_o_sys">메모리 정리에 시스템 앱 포함</string>
     <string name="setup_o_sys_sub">백그라운드의 시스템 앱도 끝내요. 스스로 다시 켜질 수 있어요.</string>
-    <string name="setup_o_note">지금 값이 그대로 보여요 — 그대로 두면 TaskNow 는 전과 똑같이 동작해요.</string>
+    <string name="setup_o_note">지금 값이 그대로 보여요 — 그대로 두면 TapCare 는 전과 똑같이 동작해요.</string>
     <string name="setup_labs_intro">실험실은 시험 중인 기능이에요. 모두 기본 꺼짐이고, 써 보고 싶은 것만 켜세요. Android 설정을 바꾸는 기능은 켤 때 원래의 경고 창을 그대로 거쳐요.</string>
     <string name="setup_summary">요약</string>
     <string name="setup_labs_on">%1$d개 켬</string>

@@ -34,7 +34,7 @@ fun StorageScreen() {
     val sel = remember { mutableStateMapOf<String, Boolean>() }
     Page {
         item { Choice(listOf("요약", "정리", "큰 파일", "중복", "폴더", "휴지통"), mode) { mode = it; sel.clear(); cleanCat = -1 } }
-        if (!filesOk) { item { NeedAccess("모든 파일 접근 허용", "사진 · 동영상 · 받은 파일을 포함해 전체 저장 공간을 살펴보려면 필요해요. TaskNow 는 인터넷 권한이 없어 파일이 밖으로 나가지 않아요.", "허용하러 가기") { c.go(Access.filesIntent()) } }; }
+        if (!filesOk) { item { NeedAccess("모든 파일 접근 허용", "사진 · 동영상 · 받은 파일을 포함해 전체 저장 공간을 살펴보려면 필요해요. TapCare 는 인터넷 권한이 없어 파일이 밖으로 나가지 않아요.", "허용하러 가기") { c.go(Access.filesIntent()) } }; }
         if (Hub.scanCount >= 0) item { NowCard("살펴보는 중…", "파일 ${Hub.scanCount}개") { LinearProgressIndicator(Modifier.fillMaxWidth()) } }
         val r = Hub.scan
         when (mode) {
@@ -44,7 +44,7 @@ fun StorageScreen() {
                     "설치 파일 (APK)" to Scanner.apks(r), "90일 넘은 받은 파일" to Scanner.oldDownloads(r), "1년 넘게 안 바뀐 큰 파일" to Scanner.old(r),
                     "스크린샷 · 화면 녹화" to Scanner.screenshotsAndRecordings(r))
                 if (cleanCat < 0) {
-                    item { Hint("지우기 전에 목록을 열어 확인하세요. 기본은 TaskNow 휴지통으로 옮겨서 30일 안에 되돌릴 수 있어요.") }
+                    item { Hint("지우기 전에 목록을 열어 확인하세요. 기본은 TapCare 휴지통으로 옮겨서 30일 안에 되돌릴 수 있어요.") }
                     items(cats.indices.toList()) { i ->
                         val (name, l) = cats[i]
                         val live = l.filter { Hub.gone[it.file.path] != true }
@@ -147,7 +147,7 @@ private fun ConfirmDelete(n: Int, bytes: Long, dismiss: () -> Unit, ok: () -> Un
     AlertDialog(onDismissRequest = dismiss, confirmButton = { TextButton(ok) { Text(if (Prefs.useTrash) "휴지통으로" else "영구 삭제") } },
         dismissButton = { TextButton(dismiss) { Text("취소") } },
         title = { Text("${n}개 · ${fmtBytes(bytes)} 지울까요?") },
-        text = { Text(if (Prefs.useTrash) "TaskNow 휴지통으로 옮겨요. 30일 안에 되돌릴 수 있어요." else "휴지통을 쓰지 않도록 설정되어 있어서 바로 삭제돼요. 되돌릴 수 없어요.") })
+        text = { Text(if (Prefs.useTrash) "TapCare 휴지통으로 옮겨요. 30일 안에 되돌릴 수 있어요." else "휴지통을 쓰지 않도록 설정되어 있어서 바로 삭제돼요. 되돌릴 수 없어요.") })
 }
 
 private fun LazyListScope.emptyDirs(r: ScanResult, sel: SnapshotStateMap<String, Boolean>) {

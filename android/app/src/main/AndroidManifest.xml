@@ -27,10 +27,10 @@
 
     <application
         android:name=".App"
-        android:label="TaskNow"
+        android:label="TapCare"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
-        android:theme="@style/Theme.TaskNow"
+        android:theme="@style/Theme.TapCare"
         android:supportsRtl="true"
         android:allowBackup="false"
         android:requestLegacyExternalStorage="true">
@@ -57,13 +57,13 @@
             </intent-filter>
         </receiver>
         <!-- 홈 화면 위젯 -->
-        <receiver android:name=".NowWidget" android:exported="true" android:label="TaskNow">
+        <receiver android:name=".NowWidget" android:exported="true" android:label="TapCare">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_now_info" />
         </receiver>
-        <!-- Shizuku 가 TaskNow 에 바인더를 건네는 통로 -->
+        <!-- Shizuku 가 TapCare 에 바인더를 건네는 통로 -->
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
             android:authorities="${applicationId}.shizuku"
