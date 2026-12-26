@@ -185,7 +185,9 @@ fun SettingsScreen() {
                     }
                     NowButton("이메일") { c.go(Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:$EMAIL"))) }
                     NowButton("X") { c.openUrl(X_URL) }; NowButton("후원") { c.openUrl(DONATE_URL) }
+                    NowButton(FreeDroidWarn.t("개발자 확인 안내 다시 보기", "Show the developer verification notice")) { FreeDroidWarn.again(c) { warnLook(c) } }
                 }
+                Hint(FreeDroidWarn.creditText())
             }
         }
     }

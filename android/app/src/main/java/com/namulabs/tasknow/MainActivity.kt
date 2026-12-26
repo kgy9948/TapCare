@@ -55,6 +55,8 @@ class MainActivity : ComponentActivity() {
             NowTheme(dark) { if (Setup.show) SetupWizard { Setup.show = false } else Root() }
         }
         NowBoot.play(this, savedInstanceState, when (Prefs.theme) { "dark" -> true; "light" -> false; else -> NowBoot.systemDark(this) })
+        FreeDroidWarn.korean = { resources.configuration.locales[0].language == "ko" }
+        FreeDroidWarn.attach(this, savedInstanceState, { warnLook(this) }, ready = { !Setup.show && !NowBoot.showing })
     }
     override fun onResume() { super.onResume(); Hub.tick++; Hub.refreshBattery(this); if (Labs.needService) Labs.sync(this) }
 }

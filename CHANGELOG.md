@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.1 (2026-12-26) — Android 개발자 확인 안내 · Android developer verification notice
+- 앱을 켜면 Google 의 'Android 개발자 확인' 제도를 알려 주는 안내가 나옵니다. 이번만 닫기 · 다음 업데이트까지 닫기 · 평생 보지 않기 중에서 고르고, 설정에서 다시 볼 수 있습니다
+
+---
+- A notice about Google's Android developer verification appears when the app opens. Close it once, until the next update or for good; Settings can bring it back
+
 ## 1.7.0 (2026-12-25) — 새 이름 TapCare · New name: TapCare
 - **이름이 TapCare 로 바뀌었습니다** (옛 이름 TaskNow). 설정과 기록은 그대로 이어집니다. 배터리 기록, 휴지통, 위젯, 허용해 둔 권한도 그대로입니다.
 - **새 아이콘 · 시작 화면 · 색**: 아이콘과 시작 애니메이션을 새로 그리고, 버튼과 강조 색을 맞췄습니다.
