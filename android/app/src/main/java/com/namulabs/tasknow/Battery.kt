@@ -20,18 +20,18 @@ data class BatNow(
     val designMah: Int?, val estFullMah: Int?,
 ) {
     val healthText get() = when (health) {
-        BatteryManager.BATTERY_HEALTH_GOOD -> "좋음"; BatteryManager.BATTERY_HEALTH_OVERHEAT -> "과열"
-        BatteryManager.BATTERY_HEALTH_DEAD -> "수명 다함"; BatteryManager.BATTERY_HEALTH_OVER_VOLTAGE -> "과전압"
-        BatteryManager.BATTERY_HEALTH_COLD -> "너무 차가움"; BatteryManager.BATTERY_HEALTH_UNSPECIFIED_FAILURE -> "이상"
-        else -> "알 수 없음"
+        BatteryManager.BATTERY_HEALTH_GOOD -> tr("좋음", "Good"); BatteryManager.BATTERY_HEALTH_OVERHEAT -> tr("과열", "Too hot")
+        BatteryManager.BATTERY_HEALTH_DEAD -> tr("수명 다함", "Worn out"); BatteryManager.BATTERY_HEALTH_OVER_VOLTAGE -> tr("과전압", "Over-voltage")
+        BatteryManager.BATTERY_HEALTH_COLD -> tr("너무 차가움", "Too cold"); BatteryManager.BATTERY_HEALTH_UNSPECIFIED_FAILURE -> tr("이상", "Fault")
+        else -> tr("알 수 없음", "Unknown")
     }
     val plugText get() = when (plugged) {
-        BatteryManager.BATTERY_PLUGGED_AC -> "충전기"; BatteryManager.BATTERY_PLUGGED_USB -> "USB"
-        BatteryManager.BATTERY_PLUGGED_WIRELESS -> "무선"; else -> "배터리 사용 중"
+        BatteryManager.BATTERY_PLUGGED_AC -> tr("충전기", "Charger"); BatteryManager.BATTERY_PLUGGED_USB -> "USB"
+        BatteryManager.BATTERY_PLUGGED_WIRELESS -> tr("무선", "Wireless"); else -> tr("배터리 사용 중", "On battery")
     }
     val statusText get() = when (status) {
-        BatteryManager.BATTERY_STATUS_CHARGING -> "충전 중"; BatteryManager.BATTERY_STATUS_FULL -> "완충"
-        BatteryManager.BATTERY_STATUS_NOT_CHARGING -> "연결됨 · 충전 안 함"; else -> "방전 중"
+        BatteryManager.BATTERY_STATUS_CHARGING -> tr("충전 중", "Charging"); BatteryManager.BATTERY_STATUS_FULL -> tr("완충", "Full")
+        BatteryManager.BATTERY_STATUS_NOT_CHARGING -> tr("연결됨 · 충전 안 함", "Plugged in · not charging"); else -> tr("방전 중", "Discharging")
     }
 }
 
@@ -88,7 +88,7 @@ object Samples {
         f.appendText(line)
         if (f.length() > 300_000) {   // 오래된 기록 정리
             val keep = f.readLines().filter { it.substringBefore(',').toLongOrNull()?.let { t -> now - t < KEEP_MS } == true }
-            f.writeText(keep.joinToString("\n", postfix = "\n"))
+            writeSafely(f, keep.joinToString("\n", postfix = "\n"))
         }
     }
 
@@ -148,6 +148,6 @@ object DrainCalc {
             offMs / h, onMs / h, if (allMs > h) allDrop / (allMs / h) else null, n)
     }
 
-    fun offVerdict(r: Double) = when { r < 0.8 -> "정상" to 0; r < 1.6 -> "약간 높음" to 1; else -> "높음" to 2 }
-    fun onVerdict(r: Double) = when { r < 12 -> "정상" to 0; r < 20 -> "약간 높음" to 1; else -> "높음" to 2 }
+    fun offVerdict(r: Double) = when { r < 0.8 -> tr("정상", "normal") to 0; r < 1.6 -> tr("약간 높음", "a bit high") to 1; else -> tr("높음", "high") to 2 }
+    fun onVerdict(r: Double) = when { r < 12 -> tr("정상", "normal") to 0; r < 20 -> tr("약간 높음", "a bit high") to 1; else -> tr("높음", "high") to 2 }
 }

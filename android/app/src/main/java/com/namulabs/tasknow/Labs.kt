@@ -44,20 +44,21 @@ object Labs {
     var heatAlert by mutableStateOf(false)      // lab.heatAlert   발열 경고
     var autoClean by mutableStateOf(false)      // lab.autoClean   화면 끄면 메모리 정리
     var standby by mutableStateOf(false)        // lab.standby     화면 켜면 꺼져 있던 동안 소모 알림
+    var planner by mutableStateOf(false)        // lab.planner     그때까지 버틸까 (계산만 · 상주 서비스 없음)
     const val HEAT_C = 42f
 
     fun init(c: Context) {
         val s = c.getSharedPreferences("tasknow", Context.MODE_PRIVATE); sp = s
         liveNotif = s.getBoolean("lab.liveNotif", false); chargeAlarm = s.getBoolean("lab.chargeAlarm", false)
         chargeLimit = s.getInt("lab.chargeLimit", 80); heatAlert = s.getBoolean("lab.heatAlert", false); autoClean = s.getBoolean("lab.autoClean", false)
-        standby = s.getBoolean("lab.standby", false)
+        standby = s.getBoolean("lab.standby", false); planner = s.getBoolean("lab.planner", false)
         SysTune.init(c)
     }
     fun save() { sp?.edit()?.putBoolean("lab.liveNotif", liveNotif)?.putBoolean("lab.chargeAlarm", chargeAlarm)?.putInt("lab.chargeLimit", chargeLimit)
-        ?.putBoolean("lab.heatAlert", heatAlert)?.putBoolean("lab.autoClean", autoClean)?.putBoolean("lab.standby", standby)?.apply() }
+        ?.putBoolean("lab.heatAlert", heatAlert)?.putBoolean("lab.autoClean", autoClean)?.putBoolean("lab.standby", standby)?.putBoolean("lab.planner", planner)?.apply() }
     val needService get() = liveNotif || chargeAlarm || heatAlert || autoClean || standby
     /** 실험실 › 모두 되돌리기: 시스템을 건드리지 않는 실험도 모두 끔 (상주 서비스 멈춤) */
-    fun allOff(c: Context) { liveNotif = false; chargeAlarm = false; heatAlert = false; autoClean = false; standby = false; save(); sync(c) }
+    fun allOff(c: Context) { liveNotif = false; chargeAlarm = false; heatAlert = false; autoClean = false; standby = false; planner = false; save(); sync(c) }
 
     /** 켠 기능이 있으면 서비스 시작, 없으면 멈춤. 백그라운드에서 시작이 막히면(Android 12+) 다음에 앱을 열 때 다시 */
     fun sync(c: Context) {
@@ -68,7 +69,7 @@ object Labs {
 }
 
 class LabService : Service() {
-    override fun attachBaseContext(base: Context) { super.attachBaseContext(Lang.wrap(base)) }
+    override fun attachBaseContext(base: Context) { super.attachBaseContext(Lang.wrap(base)); Say.init(base) }
     private var lastText = ""; private var lastNotif = 0L
     private var chargeSent = false; private var heatSent = false; private var lastClean = 0L
     private var offAt = 0L; private var offPct = -1f
@@ -171,6 +172,7 @@ class LabService : Service() {
 /** 재부팅 · 업데이트 뒤: 켠 실험 기능 다시 시작, 위젯 다시 그림 */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
+        if (i.action != Intent.ACTION_BOOT_COMPLETED && i.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
         if (Labs.needService) Labs.sync(c)
         App.safe("boot widget") { Widget.update(c) }
     }
@@ -201,8 +203,11 @@ fun LabsCard() {
         LabRow(stringResource(R.string.lab_clean), stringResource(R.string.lab_clean_desc), Labs.autoClean) {
             if (it) confirm = true else { Labs.autoClean = false; changed() }
         }
+        if (!Mem.canClean(c)) Hint(Mem.cannot())
         LabRow(stringResource(R.string.lab_standby), stringResource(R.string.lab_standby_desc), Labs.standby) { Labs.standby = it; changed() }
         Hint(stringResource(R.string.labs_note))
+        LabRow(tr("그때까지 버틸까", "Will it last until then?"), tr("내 소모 속도로 정한 시각의 잔량을 어림해요. 기록이 이틀쯤 쌓여야 하고, 평소와 다르게 쓰면 빗나가요.",
+            "Estimates the level at a time you pick from your own drain speed. It needs about two days of log and is off when you use the phone differently."), Labs.planner) { Labs.planner = it; Labs.save() }
         // 시스템 튜닝 (Android 설정을 바꿈 · 경고 · 백업 · 모두 되돌리기)
         SysTuneSection { n, d, on, f -> LabRow(n, d, on, f) }
     }

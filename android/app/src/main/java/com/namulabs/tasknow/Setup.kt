@@ -47,6 +47,7 @@ object Lang {
         if (l == get(c)) return
         c.getSharedPreferences("tasknow", Context.MODE_PRIVATE).edit().putString("lang", l).commit()
         if (l == "auto") Locale.setDefault(Configuration(android.content.res.Resources.getSystem().configuration).locales[0])
+        Say.init(c); Hub.forgetTexts()
         c.findActivity()?.recreate()
     }
 }

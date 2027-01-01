@@ -13,8 +13,8 @@ android {
         applicationId = "com.namulabs.tasknow"
         minSdk = 26
         targetSdk = 35
-        versionCode = 11
-        versionName = "1.7.1"
+        versionCode = 12
+        versionName = "1.8.0"
     }
     // 배포 키: android/signing/keystore.properties + release.jks (저장소에 넣지 말 것 · 잃어버리면 업데이트 불가). 없으면 debug 키
     val ksFile = rootProject.file("signing/keystore.properties")
@@ -58,4 +58,5 @@ dependencies {
     implementation("dev.rikka.shizuku:api:13.1.5")
     implementation("dev.rikka.shizuku:provider:13.1.5")
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")   // 휴지통 목록 시험 (앱은 Android 에 든 것을 씀)
 }

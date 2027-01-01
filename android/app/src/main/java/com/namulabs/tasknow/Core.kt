@@ -29,6 +29,7 @@ const val GITHUB_URL = "https://github.com/kgy9948/TapCare"
 const val ADB_GRANT = "adb shell \"pm grant $PKG android.permission.DUMP; pm grant $PKG android.permission.PACKAGE_USAGE_STATS\""
 
 class App : Application() {
+    override fun attachBaseContext(base: Context) { super.attachBaseContext(base); Say.init(base) }
     override fun onCreate() {
         super.onCreate()
         // 튕기면 원인을 파일로 남김 (설정 › 권한 아래 '마지막 튕김'에서 보고 복사) — 그다음은 원래대로 Android 에 넘김
@@ -47,6 +48,7 @@ class App : Application() {
         Labs.init(this)
         Setup.init(this)
         Hub.ctx = applicationContext
+        safe("system mark") { Marks.noteSystem(this) }
         SampleJob.schedule(this)
         // 앱이 살아 있는 동안엔 화면 켜짐/꺼짐 · 충전기 연결 순간도 기록 (그래프 정확도)
         val f = IntentFilter().apply {
@@ -91,12 +93,12 @@ fun fmtBytes(b: Long): String {
 }
 fun fmtDur(ms: Long): String {
     val s = ms / 1000; val m = s / 60; val h = m / 60; val d = h / 24
-    return when { d > 0 -> "${d}일 ${h % 24}시간"; h > 0 -> "${h}시간 ${m % 60}분"; m > 0 -> "${m}분"; s > 0 -> "${s}초"; else -> "0" }
+    return when { d > 0 -> tr("${d}일 ${h % 24}시간", "${d} d ${h % 24} h"); h > 0 -> tr("${h}시간 ${m % 60}분", "${h} h ${m % 60} min"); m > 0 -> tr("${m}분", "${m} min"); s > 0 -> tr("${s}초", "${s} s"); else -> "0" }
 }
 fun fmtAgo(t: Long): String {
-    if (t <= 0) return "기록 없음"
+    if (t <= 0) return tr("기록 없음", "No record")
     val d = System.currentTimeMillis() - t
-    return when { d < 60_000 -> "방금"; d < 3_600_000 -> "${d / 60_000}분 전"; d < 86_400_000 -> "${d / 3_600_000}시간 전"; else -> "${d / 86_400_000}일 전" }
+    return when { d < 60_000 -> tr("방금", "Just now"); d < 3_600_000 -> tr("${d / 60_000}분 전", "${d / 60_000} min ago"); d < 86_400_000 -> tr("${d / 3_600_000}시간 전", "${d / 3_600_000} h ago"); else -> tr("${d / 86_400_000}일 전", "${d / 86_400_000} days ago") }
 }
 fun fmtDate(t: Long): String = SimpleDateFormat("yyyy-MM-dd", Locale.KOREA).format(Date(t))
 fun fmtTime(t: Long): String = SimpleDateFormat("M/d HH:mm", Locale.KOREA).format(Date(t))
@@ -105,8 +107,8 @@ fun f1(v: Double) = "%.1f".format(v)
 // ---------- 화면 이동 ----------
 fun Context.go(i: Intent, fallback: Intent? = null) {
     try { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {
-        try { if (fallback != null) startActivity(fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) else toast("이 폰에서는 열 수 없는 화면이에요") }
-        catch (_: Exception) { toast("이 폰에서는 열 수 없는 화면이에요") }
+        try { if (fallback != null) startActivity(fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) else toast(tr("이 폰에서는 열 수 없는 화면이에요", "This phone can't open that screen")) }
+        catch (_: Exception) { toast(tr("이 폰에서는 열 수 없는 화면이에요", "This phone can't open that screen")) }
     }
 }
 fun Context.toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_SHORT).show()
@@ -116,5 +118,5 @@ fun appInfoIntent(pkg: String) = Intent(Settings.ACTION_APPLICATION_DETAILS_SETT
 fun uninstallIntent(pkg: String) = Intent(Intent.ACTION_DELETE, Uri.parse("package:$pkg"))
 fun Context.copyText(s: String) {
     val cm = getSystemService(android.content.ClipboardManager::class.java)
-    cm.setPrimaryClip(android.content.ClipData.newPlainText("TapCare", s)); toast("복사했어요")
+    cm.setPrimaryClip(android.content.ClipData.newPlainText("TapCare", s)); toast(tr("복사했어요", "Copied"))
 }

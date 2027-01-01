@@ -146,7 +146,7 @@
     <string name="setup_theme_light">Simple light</string>
     <string name="setup_theme_dark">Simple dark</string>
     <string name="setup_lang">Language</string>
-    <string name="setup_lang_sub">Auto follows the phone language. Some older screens are still Korean only.</string>
+    <string name="setup_lang_sub">Auto follows the phone language.</string>
     <string name="setup_lang_auto">Auto (phone)</string>
     <string name="setup_granted">Allowed</string>
     <string name="setup_not_granted">Off</string>

@@ -1,5 +1,39 @@
 # Changelog
 
+## 1.8.0 (2027-01-02) — 어젯밤 · 바꾸기 전후 · 충전 버릇 · Last night, before and after, charging habits
+- **어젯밤** (배터리 탭 · 홈): 자는 동안 배터리가 얼마나 닳았는지, 평소 밤과 견줘 어떤지, 밤새 어떤 앱이 돌았는지 보여 드립니다. 그 밤에만 유난히 오래 돈 앱은 맨 위에 나옵니다. 최근 일주일의 밤을 골라 볼 수 있습니다
+- **바꾸기 전과 후**: 앱을 새로 깔거나 업데이트한 뒤 배터리가 정말 더 닳는지 내 기록으로 견줍니다. 밝기를 낮춘 것처럼 직접 바꾼 일도 적어 둘 수 있습니다. 기록이 모자라면 '아직 몰라요'라고 알려 드립니다
+- **충전 버릇**: 보통 몇 %에서 꽂고 뽑는지, 100% 로 오래 꽂혀 있는지, 뜨겁게 충전하는지 보고 배터리가 오래가는 방법 한 가지를 알려 드립니다
+- **남은 시간**: 지금처럼 쓰면 언제까지 쓸 수 있는지 홈과 배터리 탭에 나옵니다
+- **지우기 전에 열어 보기**: 정리할 파일 옆의 눈 모양을 누르면 어떤 파일인지 볼 수 있습니다
+- **배터리 기록 내보내기**: 설정에서 CSV 파일로 저장합니다
+- 실험실 **그때까지 버틸까** (기본 꺼짐): 정한 시각에 배터리가 몇 % 남을지 어림합니다. 평소와 다르게 쓰면 빗나갑니다
+- **영어**: 한국어로만 나오던 화면을 모두 영어로도 볼 수 있습니다
+
+고친 것
+- 중복 파일을 모두 골라 지워도 마지막 한 벌은 항상 남습니다. 지우기 직전에 내용이 정말 같은지 다시 확인합니다
+- 빈 폴더는 지우는 순간에도 비어 있을 때만 지웁니다. 그사이 파일이 생긴 폴더는 그대로 둡니다
+- 휴지통 목록이 망가지거나 앱을 다시 설치해도 휴지통에 남은 파일을 다시 찾아 줍니다. 되돌릴 자리에 같은 이름이 있으면 덮어쓰지 않습니다
+- 하루가 지나지 않은 임시 파일은 정리 목록에서 뺐습니다. 받고 있는 파일이 지워지지 않습니다
+- Android 14 이상은 앱이 다른 앱을 끝내지 못하게 막는데도 '정리했어요'라고 나오던 것을 고쳤습니다. Shizuku 를 허용하면 실제로 끝내고, 끝난 앱만 셉니다
+
+---
+- **Last night** (Battery tab, Home): how much the battery drained while you slept, how that compares with your usual nights, and which apps kept running. An app that ran much longer only that night comes first. Pick any night of the last week
+- **Before and after a change**: compare from your own log whether the battery really drains faster since you installed or updated an app. You can also note your own changes, like lowering the brightness. With too little data it says so
+- **Charging habits**: the levels you usually plug in and unplug at, time spent at 100% and hot charges, with one tip that makes the battery last
+- **Time left**: Home and Battery show how long the battery lasts at the current pace
+- **Look before you delete**: tap the eye next to a file to see what it is
+- **Export the battery log** as a CSV file in Settings
+- Labs: **Will it last until then?** (off by default) estimates the level at a time you pick. It is off when you use the phone differently than usual
+- **English**: pages that were Korean only are now in English too
+
+Fixed
+- The last copy of a duplicate always stays, even if you select them all. The contents are compared again right before deleting
+- Empty folders are deleted only if they are still empty at that moment
+- Files in the trash are found again if the trash list breaks or the app is reinstalled. Restoring never overwrites a file with the same name
+- Temporary files less than a day old are no longer offered for clean-up, so a running download is safe
+- Android 14 and later do not let an app end other apps, yet TapCare said it had. With Shizuku allowed it now really ends them and counts only those that ended
+
 ## 1.7.1 (2026-12-26) — Android 개발자 확인 안내 · Android developer verification notice
 - 앱을 켜면 Google 의 'Android 개발자 확인' 제도를 알려 주는 안내가 나옵니다. 이번만 닫기 · 다음 업데이트까지 닫기 · 평생 보지 않기 중에서 고르고, 설정에서 다시 볼 수 있습니다
 

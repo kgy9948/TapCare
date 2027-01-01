@@ -63,6 +63,14 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_now_info" />
         </receiver>
+        <!-- 지우기 전에 파일 열어 보기: 밖에서는 못 쓰고, 고른 파일 하나만 읽기로 건넴 -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/peek_paths" />
+        </provider>
         <!-- Shizuku 가 TapCare 에 바인더를 건네는 통로 -->
         <provider
             android:name="rikka.shizuku.ShizukuProvider"

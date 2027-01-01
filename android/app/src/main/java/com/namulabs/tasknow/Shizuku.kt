@@ -45,7 +45,7 @@ object ShizukuGrant {
     private val listener = Shizuku.OnRequestPermissionResultListener { code, result ->
         if (code != REQ) return@OnRequestPermissionResultListener
         if (result == PackageManager.PERMISSION_GRANTED) pending?.let { ctx -> pendingAction?.invoke(ctx) ?: grant(ctx) }
-        else { busy = false; message = "Shizuku 에서 TapCare 를 허용하지 않았어요." }
+        else { busy = false; message = tr("Shizuku 에서 TapCare 를 허용하지 않았어요.", "Shizuku did not allow TapCare.") }
         pending = null; pendingAction = null
     }
     private var pending: Context? = null
@@ -58,13 +58,13 @@ object ShizukuGrant {
         when (state(c)) {
             State.NOT_INSTALLED -> c.go(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$SHIZUKU_PKG")), Intent(Intent.ACTION_VIEW, Uri.parse(SHIZUKU_URL)))
             State.NOT_RUNNING -> {
-                message = "Shizuku 앱에서 먼저 '시작'을 누른 뒤 돌아와 다시 누르세요 (무선 디버깅으로 시작)."
+                message = tr("Shizuku 앱에서 먼저 '시작'을 누른 뒤 돌아와 다시 누르세요 (무선 디버깅으로 시작).", "Press Start in the Shizuku app first (wireless debugging), then come back and try again.")
                 c.packageManager.getLaunchIntentForPackage(SHIZUKU_PKG)?.let { c.go(it) }
             }
             State.NEED_PERMISSION -> {
                 if (!listening) { Shizuku.addRequestPermissionResultListener(listener); listening = true }
                 pending = c.applicationContext; pendingAction = action; busy = true
-                runCatching { Shizuku.requestPermission(REQ) }.onFailure { busy = false; message = "Shizuku 권한을 요청하지 못했어요: ${it.message}" }
+                runCatching { Shizuku.requestPermission(REQ) }.onFailure { busy = false; message = tr("Shizuku 권한을 요청하지 못했어요: ${it.message}", "Could not ask Shizuku: ${it.message}") }
             }
             State.READY -> action?.invoke(c.applicationContext) ?: grant(c.applicationContext)
         }
@@ -76,13 +76,13 @@ object ShizukuGrant {
             val err = withContext(Dispatchers.IO) {
                 PERMS.mapNotNull { perm ->
                     val (code, out) = exec("pm", "grant", c.packageName, perm)
-                    if (code == 0) null else "$perm: ${out.ifBlank { "코드 $code" }}"
+                    if (code == 0) null else "$perm: ${out.ifBlank { tr("코드 $code", "code ${code}") }}"
                 } + listOfNotNull(exec("appops", "set", c.packageName, "GET_USAGE_STATS", "allow").let { (code, out) -> if (code == 0) null else "appops: $out" })
             }
             busy = false
             val ok = Access.dump(c)
-            message = if (ok) "정밀 분석을 허용했어요. 이제 Shizuku 를 꺼도 계속 쓸 수 있어요."
-                      else "허용하지 못했어요" + (if (err.isNotEmpty()) ": " + err.joinToString(" · ").take(200) else ".")
+            message = if (ok) tr("정밀 분석을 허용했어요. 이제 Shizuku 를 꺼도 계속 쓸 수 있어요.", "Deep analysis is allowed. It keeps working even if you close Shizuku.")
+                      else tr("허용하지 못했어요", "Could not get the permission") + (if (err.isNotEmpty()) ": " + err.joinToString(" · ").take(200) else ".")
             Hub.tick++
             if (ok) Hub.refreshBattery(c)
         }
@@ -107,9 +107,9 @@ fun ShizukuButton() {
     val t = Hub.tick   // 화면으로 돌아오면 상태를 다시 본다
     val st = androidx.compose.runtime.remember(t, ShizukuGrant.busy) { ShizukuGrant.state(c) }
     val label = when (st) {
-        ShizukuGrant.State.NOT_INSTALLED -> "Shizuku 받기"
-        ShizukuGrant.State.NOT_RUNNING -> "Shizuku 열기"
-        else -> if (ShizukuGrant.busy) "허용하는 중…" else "Shizuku 로 허용"
+        ShizukuGrant.State.NOT_INSTALLED -> tr("Shizuku 받기", "Get Shizuku")
+        ShizukuGrant.State.NOT_RUNNING -> tr("Shizuku 열기", "Open Shizuku")
+        else -> if (ShizukuGrant.busy) tr("허용하는 중…", "Allowing…") else tr("Shizuku 로 허용", "Allow with Shizuku")
     }
     NowButton(label, primary = st == ShizukuGrant.State.READY || st == ShizukuGrant.State.NEED_PERMISSION, enabled = !ShizukuGrant.busy) { ShizukuGrant.run(c) }
 }

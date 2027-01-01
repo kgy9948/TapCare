@@ -17,12 +17,11 @@ object Deep {
     fun run(vararg args: String, timeoutS: Long = 25, each: (String) -> Unit): Boolean = try {
         val p = ProcessBuilder(listOf("dumpsys") + args).redirectErrorStream(true).start()
         val r = BufferedReader(InputStreamReader(p.inputStream), 1 shl 16); var n = 0; var first = ""
-        val start = System.nanoTime()
-        while (true) {
-            val l = r.readLine() ?: break; if (n == 0) first = l; each(l); n++
-            if (System.nanoTime() - start > TimeUnit.SECONDS.toNanos(timeoutS)) { p.destroy(); break }
-        }
-        p.waitFor(2, TimeUnit.SECONDS)
+        // 아무 글도 안 나오고 멈춘 dumpsys 도 제때 끝낸다 (readLine 은 스스로 깨어나지 못함)
+        val dog = Thread({ try { if (!p.waitFor(timeoutS, TimeUnit.SECONDS)) p.destroyForcibly() } catch (_: InterruptedException) {} }, "dumpsys-limit").apply { isDaemon = true; start() }
+        try { while (true) { val l = r.readLine() ?: break; if (n == 0) first = l; each(l); n++ } } catch (_: java.io.IOException) {}
+        if (!p.waitFor(2, TimeUnit.SECONDS)) p.destroyForcibly()
+        dog.interrupt()
         if (first.startsWith("Permission Denial")) denied = first else if (n > 5) denied = null
         n > 5
     } catch (e: Exception) { android.util.Log.w("TapCare", "dumpsys ${args.joinToString(" ")} failed: $e"); false }
@@ -53,10 +52,10 @@ class BsResult(
 )
 
 object BatteryStats {
-    private val GLOBAL_KO = mapOf("screen" to "화면", "cpu" to "CPU", "bluetooth" to "블루투스", "camera" to "카메라", "audio" to "오디오",
-        "video" to "동영상", "flashlight" to "손전등", "mobile_radio" to "모바일 네트워크", "sensors" to "센서", "wifi" to "Wi-Fi",
-        "wakelock" to "깨우기(wakelock)", "ambient_display" to "AOD · 상시 표시", "gnss" to "GPS", "idle" to "대기", "memory" to "메모리",
-        "phone" to "통화", "system_services" to "시스템 서비스", "cell" to "셀 대기", "custom" to "기타")
+    private val GLOBAL_KO get() = mapOf("screen" to tr("화면", "Screen"), "cpu" to "CPU", "bluetooth" to tr("블루투스", "Bluetooth"), "camera" to tr("카메라", "Camera"), "audio" to tr("오디오", "Audio"),
+        "video" to tr("동영상", "Video"), "flashlight" to tr("손전등", "Flashlight"), "mobile_radio" to tr("모바일 네트워크", "Mobile network"), "sensors" to tr("센서", "Sensor"), "wifi" to "Wi-Fi",
+        "wakelock" to tr("깨우기(wakelock)", "Wakelocks"), "ambient_display" to tr("AOD · 상시 표시", "Always-on display"), "gnss" to "GPS", "idle" to tr("대기", "Idle"), "memory" to tr("메모리", "Memory"),
+        "phone" to tr("통화", "Calls"), "system_services" to tr("시스템 서비스", "System services"), "cell" to tr("셀 대기", "Cell standby"), "custom" to tr("기타", "Other"))
     fun ko(k: String) = GLOBAL_KO[k.lowercase()] ?: k
 
     fun read(): BsResult? {
@@ -122,10 +121,10 @@ class SamAnomaly(val kind: String, val time: String, val pkg: String)
 class SamResult(val days: List<SamDay>, val periods: List<SamPeriod>, val anomalies: List<SamAnomaly>, val health: Int?, val firstUse: String?, val cycles: Int?)
 
 object Samsung {
-    private val KIND = mapOf("EXCESSIVE_BLUETOOTH_SCAN" to "블루투스 검색 과다", "EXCESSIVE_CPU_KILL" to "CPU 과다 사용",
-        "AAPP" to "비정상 동작", "EXCESSIVE_WAKEUPS_IN_BACKGROUND" to "백그라운드 깨우기 과다", "EXCESSIVE_APP_CRASH_ANR" to "잦은 오류 · 응답 없음",
-        "EXCESSIVE_WAKELOCK" to "깨우기 과다", "EXCESSIVE_MOBILE_NETWORK_IN_BACKGROUND" to "백그라운드 모바일 데이터 과다",
-        "EXCESSIVE_UID_CPU_USAGE" to "CPU 과다 사용", "EXCESSIVE_GPS" to "GPS 과다")
+    private val KIND get() = mapOf("EXCESSIVE_BLUETOOTH_SCAN" to tr("블루투스 검색 과다", "Too much Bluetooth scanning"), "EXCESSIVE_CPU_KILL" to tr("CPU 과다 사용", "Too much CPU"),
+        "AAPP" to tr("비정상 동작", "Abnormal behaviour"), "EXCESSIVE_WAKEUPS_IN_BACKGROUND" to tr("백그라운드 깨우기 과다", "Too many background wake-ups"), "EXCESSIVE_APP_CRASH_ANR" to tr("잦은 오류 · 응답 없음", "Frequent crashes · not responding"),
+        "EXCESSIVE_WAKELOCK" to tr("깨우기 과다", "Too many wakelocks"), "EXCESSIVE_MOBILE_NETWORK_IN_BACKGROUND" to tr("백그라운드 모바일 데이터 과다", "Too much background mobile data"),
+        "EXCESSIVE_UID_CPU_USAGE" to tr("CPU 과다 사용", "Too much CPU"), "EXCESSIVE_GPS" to tr("GPS 과다", "Too much GPS"))
 
     fun read(): SamResult? {
         val days = LinkedHashMap<String, SamDay>(); val periods = ArrayList<SamPeriod>(); val an = ArrayList<SamAnomaly>()
@@ -152,7 +151,7 @@ object Samsung {
                     val k = m.groupValues[1].take(10)
                     days[k] = SamDay(m.groupValues[1], m.groupValues[2], m.groupValues[3].toDouble(), m.groupValues[4].toInt(),
                         Deep.durMs(m.groupValues[5]), Deep.durMs(m.groupValues[6]), m.groupValues[7].toDouble(), m.groupValues[8].toDouble()) }
-                "dc" -> dcRx.find(l)?.let { m -> an += SamAnomaly(if (m.groupValues[5] == "deepSleep") "자동 '깊은 절전'" else "이상 감지", m.groupValues[1], m.groupValues[3]) }
+                "dc" -> dcRx.find(l)?.let { m -> an += SamAnomaly(if (m.groupValues[5] == "deepSleep") tr("자동 '깊은 절전'", "Put into deep sleep automatically") else tr("이상 감지", "Anomaly found"), m.groupValues[1], m.groupValues[3]) }
                 "bart" -> {
                     if (t.isNotEmpty() && !t.contains("-DT ") && t.all { it.isUpperCase() || it == '_' }) kind = t
                     bartRx.find(t)?.let { m -> an += SamAnomaly(KIND[kind] ?: kind, m.groupValues[1].replace('/', '-'), m.groupValues[3]) }

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 지우기 전에 열어 보기 (Peek): 고른 파일 하나의 읽기 권한만 그때그때 건넨다 -->
+<paths>
+    <external-path name="shared" path="." />
+</paths>

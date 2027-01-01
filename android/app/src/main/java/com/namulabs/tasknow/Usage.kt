@@ -46,6 +46,7 @@ object Access {
 class AppUse(val pkg: String) {
     var fg = 0L; var fgs = 0L; var fgsOff = 0L; var launches = 0; var lastFg = 0L
     var wifiBg = 0L; var wifiFg = 0L; var mobBg = 0L; var mobFg = 0L
+    /** 백그라운드(포그라운드 서비스)로 돈 구간들 */
     internal val fgsIv = ArrayList<LongArray>(); internal var lastEnd = 0L
     val bgBytes get() = wifiBg + mobBg
     val allBytes get() = wifiBg + mobBg + wifiFg + mobFg
@@ -106,7 +107,7 @@ object Usage {
         return UsageResult(from, to, apps, screen, wakes)
     }
 
-    private fun merge(iv: List<LongArray>): List<LongArray> {
+    internal fun merge(iv: List<LongArray>): List<LongArray> {
         if (iv.isEmpty()) return iv
         val s = iv.sortedBy { it[0] }; val out = ArrayList<LongArray>(); var cur = s[0].copyOf()
         for (x in s.drop(1)) if (x[0] <= cur[1]) cur[1] = maxOf(cur[1], x[1]) else { out += cur; cur = x.copyOf() }
@@ -151,21 +152,21 @@ class Flags(val unrestricted: Set<String>, val bgLocation: Set<String>, val a11y
             val admins: Set<String>, val ime: String?, val home: Set<String>, val wallpaper: String?)
 
 object Apps {
-    val PERMS = listOf(
-        "위치" to listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
-        "백그라운드 위치" to listOf("android.permission.ACCESS_BACKGROUND_LOCATION"),
-        "카메라" to listOf(Manifest.permission.CAMERA),
-        "마이크" to listOf(Manifest.permission.RECORD_AUDIO),
-        "연락처" to listOf(Manifest.permission.READ_CONTACTS),
-        "문자" to listOf(Manifest.permission.READ_SMS, Manifest.permission.SEND_SMS, Manifest.permission.RECEIVE_SMS),
-        "전화" to listOf(Manifest.permission.CALL_PHONE, Manifest.permission.READ_PHONE_STATE),
-        "통화 기록" to listOf(Manifest.permission.READ_CALL_LOG),
-        "캘린더" to listOf(Manifest.permission.READ_CALENDAR),
-        "신체 센서" to listOf(Manifest.permission.BODY_SENSORS),
-        "신체 활동" to listOf("android.permission.ACTIVITY_RECOGNITION"),
-        "근처 기기" to listOf("android.permission.BLUETOOTH_SCAN", "android.permission.NEARBY_WIFI_DEVICES"),
-        "사진 · 동영상" to listOf("android.permission.READ_MEDIA_IMAGES", "android.permission.READ_MEDIA_VIDEO", Manifest.permission.READ_EXTERNAL_STORAGE),
-        "알림" to listOf("android.permission.POST_NOTIFICATIONS"),
+    val PERMS get() = listOf(
+        tr("위치", "Location") to listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
+        tr("백그라운드 위치", "Background location") to listOf("android.permission.ACCESS_BACKGROUND_LOCATION"),
+        tr("카메라", "Camera") to listOf(Manifest.permission.CAMERA),
+        tr("마이크", "Microphone") to listOf(Manifest.permission.RECORD_AUDIO),
+        tr("연락처", "Contacts") to listOf(Manifest.permission.READ_CONTACTS),
+        tr("문자", "SMS") to listOf(Manifest.permission.READ_SMS, Manifest.permission.SEND_SMS, Manifest.permission.RECEIVE_SMS),
+        tr("전화", "Phone") to listOf(Manifest.permission.CALL_PHONE, Manifest.permission.READ_PHONE_STATE),
+        tr("통화 기록", "Call log") to listOf(Manifest.permission.READ_CALL_LOG),
+        tr("캘린더", "Calendar") to listOf(Manifest.permission.READ_CALENDAR),
+        tr("신체 센서", "Body sensors") to listOf(Manifest.permission.BODY_SENSORS),
+        tr("신체 활동", "Physical activity") to listOf("android.permission.ACTIVITY_RECOGNITION"),
+        tr("근처 기기", "Nearby devices") to listOf("android.permission.BLUETOOTH_SCAN", "android.permission.NEARBY_WIFI_DEVICES"),
+        tr("사진 · 동영상", "Photos · videos") to listOf("android.permission.READ_MEDIA_IMAGES", "android.permission.READ_MEDIA_VIDEO", Manifest.permission.READ_EXTERNAL_STORAGE),
+        tr("알림", "Notifications") to listOf("android.permission.POST_NOTIFICATIONS"),
     )
 
     fun flags(c: Context, pkgs: Collection<String>): Flags {
@@ -212,8 +213,8 @@ object Apps {
             a.unrestricted = a.pkg in fl.unrestricted
             a.perms = PERMS.filter { (_, ps) -> ps.any { pm.checkPermission(it, a.pkg) == PackageManager.PERMISSION_GRANTED } }.map { it.first }
             a.special = buildList {
-                if (a.pkg in fl.a11y) add("접근성 서비스"); if (a.pkg in fl.listeners) add("알림 읽기")
-                if (a.pkg in fl.admins) add("기기 관리자"); if (a.unrestricted) add("배터리 제한 없음")
+                if (a.pkg in fl.a11y) add(tr("접근성 서비스", "Accessibility service")); if (a.pkg in fl.listeners) add(tr("알림 읽기", "Notification access"))
+                if (a.pkg in fl.admins) add(tr("기기 관리자", "Device admin")); if (a.unrestricted) add(tr("배터리 제한 없음", "Unrestricted battery"))
             }
         }
         progress(1f)
@@ -237,27 +238,27 @@ object Apps {
     fun pkgsOf(c: Context, uid: Int): Array<String>? = try { c.packageManager.getPackagesForUid(uid) } catch (_: Exception) { null }
 
     /** 사용자 공간 이름 (삼성: 듀얼 앱 95, 보안 폴더 150~160) */
-    fun space(user: Int) = when (user) { 95 -> "듀얼 앱"; in 150..160 -> "보안 폴더"; else -> "다른 사용자 공간 $user" }
+    fun space(user: Int) = when (user) { 95 -> tr("듀얼 앱", "Dual app"); in 150..160 -> tr("보안 폴더", "Secure Folder"); else -> tr("다른 사용자 공간 $user", "Other user space ${user}") }
 
     /** UID → 이름 (정밀 분석 표에 씀) */
     fun uidName(c: Context, uid: Int): Pair<String, String?> {
         when (uid) {
-            0 -> return "커널 · 루트" to null; 1000 -> return "Android 시스템" to "android"; 1001 -> return "전화 서비스" to null
-            1002 -> return "블루투스" to null; 1010 -> return "Wi-Fi" to null; 1013 -> return "미디어 서버" to null
-            1041 -> return "오디오 서버" to null; 1046 -> return "미디어 코덱" to null; 1047 -> return "카메라 서버" to null
-            -5 -> return "핫스팟 · 테더링" to null; -4 -> return "지워진 앱" to null
+            0 -> return tr("커널 · 루트", "Kernel · root") to null; 1000 -> return tr("Android 시스템", "Android system") to "android"; 1001 -> return tr("전화 서비스", "Phone service") to null
+            1002 -> return tr("블루투스", "Bluetooth") to null; 1010 -> return "Wi-Fi" to null; 1013 -> return tr("미디어 서버", "Media server") to null
+            1041 -> return tr("오디오 서버", "Audio server") to null; 1046 -> return tr("미디어 코덱", "Media codec") to null; 1047 -> return tr("카메라 서버", "Camera server") to null
+            -5 -> return tr("핫스팟 · 테더링", "Hotspot · tethering") to null; -4 -> return tr("지워진 앱", "Removed app") to null
         }
         val user = uid / 100000
         if (user != 0 && uid >= 0) {
             // 다른 사용자 공간(보안 폴더 · 듀얼 앱 · 업무 프로필)의 앱: 이 공간에서 패키지를 물으면 권한 오류 → 같은 앱이 기본 공간에 있으면 그 이름으로
             val base = pkgsOf(c, uid % 100000)?.firstOrNull { !it.startsWith("com.android.") && !it.startsWith("android") }
             val sp = space(user)
-            return (if (base != null) label(c, base) + " ($sp)" else "$sp 앱 · UID ${uid % 100000}") to null
+            return (if (base != null) label(c, base) + " ($sp)" else tr("$sp 앱 · UID ${uid % 100000}", "${sp} app · UID ${uid % 100000}")) to null
         }
         val pk = pkgsOf(c, uid)
         if (pk.isNullOrEmpty()) return "UID $uid" to null
         val main = pk.firstOrNull { !it.startsWith("com.android.") && !it.startsWith("android") } ?: pk[0]
-        return label(c, main) + (if (pk.size > 1) " 외 ${pk.size - 1}" else "") to main
+        return label(c, main) + (if (pk.size > 1) tr(" 외 ${pk.size - 1}", " +${pk.size - 1} more") else "") to main
     }
 }
 
@@ -269,16 +270,16 @@ object Suspects {
         val h = 3_600_000.0; val mb = 1024.0 * 1024
         return u.apps.values.filter { it.pkg != PKG }.mapNotNull { a ->
             var s = 0.0; val r = ArrayList<String>()
-            if (a.fgsOff > 60_000) { s += minOf(a.fgsOff / h, 8.0) * 2.5; r += "화면 꺼진 동안 계속 실행 ${fmtDur(a.fgsOff)}" }
+            if (a.fgsOff > 60_000) { s += minOf(a.fgsOff / h, 8.0) * 2.5; r += tr("화면 꺼진 동안 계속 실행 ${fmtDur(a.fgsOff)}", "Kept running with the screen off ${fmtDur(a.fgsOff)}") }
             val fgsOn = a.fgs - a.fgsOff
-            if (fgsOn > 10 * 60_000) { s += minOf(fgsOn / h, 8.0) * 0.8; r += "화면 켜진 동안 백그라운드 실행 ${fmtDur(fgsOn)}" }
-            if (a.mobBg > 5 * mb) { s += a.mobBg / mb * 0.08; r += "백그라운드 모바일 데이터 ${fmtBytes(a.mobBg)}" }
-            if (a.wifiBg > 30 * mb) { s += a.wifiBg / mb * 0.025; r += "백그라운드 Wi-Fi 데이터 ${fmtBytes(a.wifiBg)}" }
+            if (fgsOn > 10 * 60_000) { s += minOf(fgsOn / h, 8.0) * 0.8; r += tr("화면 켜진 동안 백그라운드 실행 ${fmtDur(fgsOn)}", "Ran in the background with the screen on ${fmtDur(fgsOn)}") }
+            if (a.mobBg > 5 * mb) { s += a.mobBg / mb * 0.08; r += tr("백그라운드 모바일 데이터 ${fmtBytes(a.mobBg)}", "Background mobile data ${fmtBytes(a.mobBg)}") }
+            if (a.wifiBg > 30 * mb) { s += a.wifiBg / mb * 0.025; r += tr("백그라운드 Wi-Fi 데이터 ${fmtBytes(a.wifiBg)}", "Background Wi-Fi data ${fmtBytes(a.wifiBg)}") }
             if (s < 0.5) return@mapNotNull null
-            if (a.pkg in fl.unrestricted) { s += 1; r += "배터리 사용 '제한 없음'" }
-            if (a.pkg in fl.bgLocation) { s += 1.5; r += "항상 위치 허용" }
-            if (a.pkg in fl.a11y) { s += 0.5; r += "접근성 서비스 켜짐" }
-            if (a.pkg in fl.listeners) { s += 0.3; r += "알림 읽기 허용" }
+            if (a.pkg in fl.unrestricted) { s += 1; r += tr("배터리 사용 '제한 없음'", "Battery use is unrestricted") }
+            if (a.pkg in fl.bgLocation) { s += 1.5; r += tr("항상 위치 허용", "Always allowed to use location") }
+            if (a.pkg in fl.a11y) { s += 0.5; r += tr("접근성 서비스 켜짐", "Accessibility service on") }
+            if (a.pkg in fl.listeners) { s += 0.3; r += tr("알림 읽기 허용", "Can read notifications") }
             Suspect(a.pkg, Apps.label(c, a.pkg), s, r, a)
         }.sortedByDescending { it.score }
     }

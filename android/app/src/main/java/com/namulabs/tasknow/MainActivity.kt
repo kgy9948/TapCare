@@ -39,7 +39,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 class MainActivity : ComponentActivity() {
-    override fun attachBaseContext(base: Context) { super.attachBaseContext(Lang.wrap(base)) }
+    override fun attachBaseContext(base: Context) { super.attachBaseContext(Lang.wrap(base)); Say.init(base) }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -62,8 +62,8 @@ class MainActivity : ComponentActivity() {
 }
 
 private class Tab(val title: String, val icon: ImageVector)
-private val TABS = listOf(Tab("홈", MIcons.Outlined.Home), Tab("배터리", MIcons.Outlined.BatteryChargingFull),
-    Tab("앱", MIcons.Outlined.Apps), Tab("저장 공간", MIcons.Outlined.SdStorage), Tab("메모리", MIcons.Outlined.Memory), Tab("작업", MIcons.Outlined.Speed))
+private val TABS get() = listOf(Tab(tr("홈", "Home"), MIcons.Outlined.Home), Tab(tr("배터리", "Battery"), MIcons.Outlined.BatteryChargingFull),
+    Tab(tr("앱", "Apps"), MIcons.Outlined.Apps), Tab(tr("저장 공간", "Storage"), MIcons.Outlined.SdStorage), Tab(tr("메모리", "Memory"), MIcons.Outlined.Memory), Tab(tr("작업", "Tasks"), MIcons.Outlined.Speed))
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -75,16 +75,16 @@ fun Root() {
     Scaffold(
         containerColor = p.window,
         topBar = {
-            TopAppBar(title = { Text(if (settings) "설정" else if (tab == 0) "TapCare" else TABS[tab].title, fontWeight = FontWeight.Bold) },
-                navigationIcon = { if (settings) IconButton({ settings = false }) { Icon(MIcons.Outlined.ArrowBack, "뒤로") } },
-                actions = { if (!settings) IconButton({ settings = true }) { Icon(MIcons.Outlined.Settings, "설정") } },
+            TopAppBar(title = { Text(if (settings) tr("설정", "Settings") else if (tab == 0) "TapCare" else TABS[tab].title, fontWeight = FontWeight.Bold) },
+                navigationIcon = { if (settings) IconButton({ settings = false }) { Icon(MIcons.Outlined.ArrowBack, tr("뒤로", "Back")) } },
+                actions = { if (!settings) IconButton({ settings = true }) { Icon(MIcons.Outlined.Settings, tr("설정", "Settings")) } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = p.window))
         },
         bottomBar = {
             if (!settings) NavigationBar(containerColor = p.surface) {
                 TABS.forEachIndexed { i, t ->
                     NavigationBarItem(selected = tab == i, onClick = { tab = i }, icon = { Icon(t.icon, null) },
-                        label = { Text(t.title, fontSize = 11.sp, maxLines = 1) })
+                        label = { Text(t.title, fontSize = (11f / maxOf(1f, androidx.compose.ui.platform.LocalDensity.current.fontScale / 1.1f)).sp, maxLines = 1, softWrap = false) })
                 }
             }
         }
@@ -142,31 +142,31 @@ fun AppSheet(pkg: String, onDismiss: () -> Unit) {
             }
             Spacer(Modifier.height(4.dp))
             item?.let {
-                if (it.version.isNotEmpty()) KV("버전", it.version)
-                KV("크기 (앱 + 데이터)", fmtBytes(it.total)); KV("  앱 · 데이터 · 캐시", "${fmtBytes(it.appB)} · ${fmtBytes(it.dataB - it.cacheB)} · ${fmtBytes(it.cacheB)}")
-                KV("마지막 사용", fmtAgo(it.lastUsed)); KV("최근 7일 사용", fmtDur(it.fg7)); KV("최근 30일 데이터", fmtBytes(it.data30))
-                KV("설치", fmtDate(it.installed)); KV("종류", if (it.system) "시스템 앱" else "사용자 앱")
-                if (it.perms.isNotEmpty()) KV("권한", it.perms.joinToString(", "))
-                if (it.special.isNotEmpty()) KV("특별", it.special.joinToString(", "), p.warn)
+                if (it.version.isNotEmpty()) KV(tr("버전", "Version"), it.version)
+                KV(tr("크기 (앱 + 데이터)", "Size (app + data)"), fmtBytes(it.total)); KV(tr("  앱 · 데이터 · 캐시", "  App · data · cache"), "${fmtBytes(it.appB)} · ${fmtBytes(it.dataB - it.cacheB)} · ${fmtBytes(it.cacheB)}")
+                KV(tr("마지막 사용", "Last used"), fmtAgo(it.lastUsed)); KV(tr("최근 7일 사용", "Used in the last 7 days"), fmtDur(it.fg7)); KV(tr("최근 30일 데이터", "Data in the last 30 days"), fmtBytes(it.data30))
+                KV(tr("설치", "Installed"), fmtDate(it.installed)); KV(tr("종류", "Type"), if (it.system) tr("시스템 앱", "System app") else tr("사용자 앱", "User app"))
+                if (it.perms.isNotEmpty()) KV(tr("권한", "Permissions"), it.perms.joinToString(", "))
+                if (it.special.isNotEmpty()) KV(tr("특별", "Special"), it.special.joinToString(", "), p.warn)
             }
             use?.let {
-                SectionTitle("최근 ${arrayOf("24시간", "3일", "7일")[Hub.win]}")
-                KV("화면에서 사용", fmtDur(it.fg)); KV("열린 횟수", "${it.launches}회")
-                KV("백그라운드 실행(포그라운드 서비스)", fmtDur(it.fgs)); KV("  그중 화면 꺼진 동안", fmtDur(it.fgsOff), if (it.fgsOff > 600_000) p.warn else null)
-                KV("데이터 (백그라운드)", "${fmtBytes(it.allBytes)} (${fmtBytes(it.bgBytes)})")
+                SectionTitle(tr("최근 ${arrayOf("24시간", "3일", "7일")[Hub.win]}", "Last ${arrayOf("24 hours", "3 days", "7 days")[Hub.win]}"))
+                KV(tr("화면에서 사용", "Time on screen"), fmtDur(it.fg)); KV(tr("열린 횟수", "Opened"), tr("${it.launches}회", "${it.launches} times"))
+                KV(tr("백그라운드 실행(포그라운드 서비스)", "Running in the background (foreground service)"), fmtDur(it.fgs)); KV(tr("  그중 화면 꺼진 동안", "  of that, screen off"), fmtDur(it.fgsOff), if (it.fgsOff > 600_000) p.warn else null)
+                KV(tr("데이터 (백그라운드)", "Data (background)"), "${fmtBytes(it.allBytes)} (${fmtBytes(it.bgBytes)})")
             }
-            sus?.let { s -> SectionTitle("배터리 의심 이유"); s.reasons.forEach { Text("• $it", fontSize = 13.5.sp, color = p.text) } }
+            sus?.let { s -> SectionTitle(tr("배터리 의심 이유", "Why it is suspected")); s.reasons.forEach { Text("• $it", fontSize = 13.5.sp, color = p.text) } }
             Spacer(Modifier.height(6.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                c.packageManager.getLaunchIntentForPackage(pkg)?.let { li -> NowButton("열기") { c.go(li) } }
-                NowButton("앱 정보 · 강제 중지") { c.go(appInfoIntent(pkg)) }
-                NowButton("백그라운드 끝내기") { Hub.scope.launch { val r = Mem.clean(c, true, listOf(pkg)); msg = "정리했어요 (${fmtBytes(r.freed)} 확보)" } }
-                if (item?.system != true) NowButton("삭제") { c.go(uninstallIntent(pkg)) }
-                item?.let { NowButton("APK 저장") { Hub.scope.launch { msg = saveApk(c, it) } } }
-                NowButton("Play 스토어") { c.openUrl("market://details?id=$pkg") }
+                c.packageManager.getLaunchIntentForPackage(pkg)?.let { li -> NowButton(tr("열기", "Open")) { c.go(li) } }
+                NowButton(tr("앱 정보 · 강제 중지", "App info · force stop")) { c.go(appInfoIntent(pkg)) }
+                NowButton(tr("백그라운드 끝내기", "End background")) { Hub.scope.launch { val r = Mem.clean(c, true, listOf(pkg)); msg = Mem.saidOne(item?.label ?: pkg, r) } }
+                if (item?.system != true) NowButton(tr("삭제", "Uninstall")) { c.go(uninstallIntent(pkg)) }
+                item?.let { NowButton(tr("APK 저장", "Save APK")) { Hub.scope.launch { msg = saveApk(c, it) } } }
+                NowButton(tr("Play 스토어", "Play Store")) { c.openUrl("market://details?id=$pkg") }
             }
             msg?.let { Text(it, color = p.accent, fontSize = 13.sp) }
-            Hint("배터리 사용 제한은 '앱 정보 › 배터리'에서 '제한' 또는 '최적화'로 바꿀 수 있어요.")
+            Hint(tr("배터리 사용 제한은 '앱 정보 › 배터리'에서 '제한' 또는 '최적화'로 바꿀 수 있어요.", "To limit battery use, open App info › Battery and choose Restricted or Optimized."))
         }
     }
 }
@@ -181,14 +181,16 @@ private fun isUpdate(c: Context) = runCatching { c.packageManager.getPackageInfo
 
 /** APK 를 다운로드 안의 폴더에 복사 */
 fun saveApk(c: Context, a: AppItem): String = try {
-    val name = "${a.label.replace(Regex("[\\\\/:*?\"<>|]"), "_")}-${a.version}.apk"
-    if (Build.VERSION.SDK_INT >= 29) {
-        val v = ContentValues().apply { put(MediaStore.Downloads.DISPLAY_NAME, name); put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/" + apkFolder(c)) }
-        val uri = c.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v)!!
-        c.contentResolver.openOutputStream(uri)!!.use { o -> File(a.sourceDir).inputStream().use { it.copyTo(o) } }
-    } else {
-        val d = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), apkFolder(c)).apply { mkdirs() }
-        File(a.sourceDir).copyTo(File(d, name), true)
+    val at = Downloads.save(c, apkFolder(c), "${fileSafe(a.label)}-${fileSafe(a.version)}.apk", "application/vnd.android.package-archive") { o -> File(a.sourceDir).inputStream().use { it.copyTo(o) } }
+    tr("다운로드/$at 에 저장했어요", "Saved to Download/$at") + if (a.split) tr(" (분할 APK 라 기본 파일만)", " (split APK: base file only)") else ""
+} catch (e: Exception) { tr("저장 실패: ${e.message}", "Could not save: ${e.message}") }
+
+/** 배터리 기록을 CSV 로 */
+fun saveLog(c: Context): String = try {
+    val s = Samples.load(c)
+    if (s.isEmpty()) tr("아직 기록이 없어요", "There is no log yet")
+    else {
+        val at = Downloads.save(c, apkFolder(c), "TapCare-battery-" + java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.US).format(java.util.Date()) + ".csv", "text/csv") { it.write(LogCsv.of(s).toByteArray()) }
+        tr("다운로드/$at 에 저장했어요 (기록 ${s.size}줄)", "Saved to Download/$at (${s.size} entries)")
     }
-    "다운로드/${apkFolder(c)}/$name 에 저장했어요" + if (a.split) " (분할 APK 라 기본 파일만)" else ""
-} catch (e: Exception) { "저장 실패: ${e.message}" }
+} catch (e: Exception) { tr("저장 실패: ${e.message}", "Could not save: ${e.message}") }

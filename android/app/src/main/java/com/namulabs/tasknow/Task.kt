@@ -116,13 +116,13 @@ object TaskMgr {
     }
 
     fun stateText(p: Proc) = when (p.adj) {
-        "fg", "top" -> "화면에 보임"; "vis" -> "보이는 중"; "home" -> "홈"; "pers", "sys" -> "시스템 상주"
-        "prcp", "prcl", "prcm", "percp" -> "알아챌 수 있음 (음악 · 위치 등)"; "svc", "svcb", "svcrst", "srv" -> "백그라운드 서비스"
-        "bkup" -> "백업 중"; "hvy" -> "무거운 앱"; "prev" -> "방금 쓴 앱"; "cch", "cac", "cache" -> "캐시됨"; "native" -> "네이티브"
+        "fg", "top" -> tr("화면에 보임", "On screen"); "vis" -> tr("보이는 중", "Visible"); "home" -> tr("홈", "Home"); "pers", "sys" -> tr("시스템 상주", "System, always on")
+        "prcp", "prcl", "prcm", "percp" -> tr("알아챌 수 있음 (음악 · 위치 등)", "Noticeable (music, location…)"); "svc", "svcb", "svcrst", "srv" -> tr("백그라운드 서비스", "Background service")
+        "bkup" -> tr("백업 중", "Backing up"); "hvy" -> tr("무거운 앱", "Heavy app"); "prev" -> tr("방금 쓴 앱", "Just used"); "cch", "cac", "cache" -> tr("캐시됨", "Cached"); "native" -> tr("네이티브", "Native")
         else -> p.adj
     }
 
-    val CAT = listOf("화면에 보이는 앱", "백그라운드", "캐시됨 (언제든 정리 가능)", "시스템 프로세스")
+    val CAT get() = listOf(tr("화면에 보이는 앱", "Apps on screen"), tr("백그라운드", "Background"), tr("캐시됨 (언제든 정리 가능)", "Cached (can be cleared any time)"), tr("시스템 프로세스", "System processes"))
 }
 
 // ═══════════════ 성능 (실시간) ═══════════════
@@ -171,7 +171,7 @@ object Perf {
         }
         return out
     }
-    fun tempKind(t: Int) = when (t) { 0 -> "CPU"; 1 -> "GPU"; 2 -> "배터리"; 3 -> "표면"; 4 -> "USB 포트"; 5 -> "통신 칩"; 6 -> "BCL"; 9 -> "NPU"; else -> "센서" }
+    fun tempKind(t: Int) = when (t) { 0 -> "CPU"; 1 -> "GPU"; 2 -> tr("배터리", "Battery"); 3 -> tr("표면", "Surface"); 4 -> tr("USB 포트", "USB port"); 5 -> tr("통신 칩", "Modem"); 6 -> "BCL"; 9 -> "NPU"; else -> tr("센서", "Sensor") }
 
     fun thermal(c: Context): Pair<Int, Float?> {
         val pm = c.getSystemService(PowerManager::class.java)
@@ -179,7 +179,7 @@ object Perf {
         val hr = if (Build.VERSION.SDK_INT >= 30) runCatching { pm.getThermalHeadroom(10) }.getOrNull()?.takeIf { !it.isNaN() } else null
         return st to hr
     }
-    fun thermalText(s: Int) = when (s) { 0 -> "정상"; 1 -> "조금 따뜻함"; 2 -> "따뜻함 (성능 약간 제한)"; 3 -> "뜨거움 (성능 제한)"; 4 -> "매우 뜨거움"; 5 -> "위험"; 6 -> "곧 꺼짐"; else -> "알 수 없음" }
+    fun thermalText(s: Int) = when (s) { 0 -> tr("정상", "normal"); 1 -> tr("조금 따뜻함", "Slightly warm"); 2 -> tr("따뜻함 (성능 약간 제한)", "Warm (speed slightly limited)"); 3 -> tr("뜨거움 (성능 제한)", "Hot (speed limited)"); 4 -> tr("매우 뜨거움", "Very hot"); 5 -> tr("위험", "Critical"); 6 -> tr("곧 꺼짐", "About to shut down"); else -> tr("알 수 없음", "Unknown") }
 }
 
 // ═══════════════ 기기 정보 (CPU-Z 처럼) ═══════════════
@@ -222,16 +222,16 @@ object DeviceInfo {
         val wm = c.getSystemService(WindowManager::class.java)
         @Suppress("DEPRECATION") val d = wm.defaultDisplay
         val mode = d.mode
-        out += "해상도 (최대)" to "${mode.physicalWidth} × ${mode.physicalHeight}"
+        out += tr("해상도 (최대)", "Resolution (max)") to "${mode.physicalWidth} × ${mode.physicalHeight}"
         val dm = c.resources.displayMetrics
-        out += "지금 해상도" to "${dm.widthPixels} × ${dm.heightPixels + 0}"
-        out += "밀도" to "${dm.densityDpi} dpi (${densityName(dm.densityDpi)})"
+        out += tr("지금 해상도", "Resolution now") to "${dm.widthPixels} × ${dm.heightPixels + 0}"
+        out += tr("밀도", "Density") to "${dm.densityDpi} dpi (${densityName(dm.densityDpi)})"
         val inch = Math.hypot(mode.physicalWidth / dm.xdpi.toDouble(), mode.physicalHeight / dm.ydpi.toDouble())
-        out += "크기 (추정)" to String.format("%.1f 인치", inch)
-        out += "주사율" to "지금 ${d.refreshRate.toInt()} Hz · 지원 " + d.supportedModes.map { it.refreshRate.toInt() }.distinct().sorted().joinToString(" / ") + " Hz"
+        out += tr("크기 (추정)", "Size (estimate)") to String.format(tr("%.1f 인치", "%.1f inch"), inch)
+        out += tr("주사율", "Refresh rate") to tr("지금 ${d.refreshRate.toInt()} Hz · 지원 ", "Now ${d.refreshRate.toInt()} Hz · supports ") + d.supportedModes.map { it.refreshRate.toInt() }.distinct().sorted().joinToString(" / ") + " Hz"
         val hdr = d.hdrCapabilities?.supportedHdrTypes?.map { when (it) { 1 -> "Dolby Vision"; 2 -> "HDR10"; 3 -> "HLG"; 4 -> "HDR10+"; else -> "HDR" } }.orEmpty()
-        out += "HDR" to (hdr.distinct().joinToString(" · ").ifEmpty { "없음" })
-        if (Build.VERSION.SDK_INT >= 26) out += "넓은 색 영역" to (if (d.isWideColorGamut) "지원" else "없음")
+        out += "HDR" to (hdr.distinct().joinToString(" · ").ifEmpty { tr("없음", "None") })
+        if (Build.VERSION.SDK_INT >= 26) out += tr("넓은 색 영역", "Wide colour") to (if (d.isWideColorGamut) tr("지원", "Supported") else tr("없음", "None"))
         return out
     }
     private fun densityName(d: Int) = when { d >= 640 -> "xxxhdpi"; d >= 480 -> "xxhdpi"; d >= 320 -> "xhdpi"; d >= 240 -> "hdpi"; else -> "mdpi" }
@@ -241,18 +241,18 @@ object DeviceInfo {
         val st = StatFs(Environment.getDataDirectory().path)
         val up = SystemClock.elapsedRealtime()
         return listOf(
-            "모델" to "${Build.MANUFACTURER} ${Build.MODEL} (${Build.DEVICE})",
+            tr("모델", "Model") to "${Build.MANUFACTURER} ${Build.MODEL} (${Build.DEVICE})",
             "Android" to "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
-            "보안 패치" to (Build.VERSION.SECURITY_PATCH ?: "-"),
-            "빌드" to Build.DISPLAY,
-            "커널" to (System.getProperty("os.version") ?: "-"),
+            tr("보안 패치", "Security patch") to (Build.VERSION.SECURITY_PATCH ?: "-"),
+            tr("빌드", "Build") to Build.DISPLAY,
+            tr("커널", "Kernel") to (System.getProperty("os.version") ?: "-"),
             "Java VM" to "${System.getProperty("java.vm.name")} ${System.getProperty("java.vm.version")}",
-            "명령어 세트 (ABI)" to Build.SUPPORTED_ABIS.joinToString(", "),
+            tr("명령어 세트 (ABI)", "Instruction sets (ABI)") to Build.SUPPORTED_ABIS.joinToString(", "),
             "RAM" to fmtBytes(mi.totalMem),
-            "저장 공간" to "${fmtBytes(st.totalBytes)} (남음 ${fmtBytes(st.availableBytes)})",
-            "부트로더" to Build.BOOTLOADER,
-            "베이스밴드" to (Build.getRadioVersion() ?: "-"),
-            "켜진 지" to fmtDur(up),
+            tr("저장 공간", "Storage") to tr("${fmtBytes(st.totalBytes)} (남음 ${fmtBytes(st.availableBytes)})", "${fmtBytes(st.totalBytes)} (${fmtBytes(st.availableBytes)} free)"),
+            tr("부트로더", "Bootloader") to Build.BOOTLOADER,
+            tr("베이스밴드", "Baseband") to (Build.getRadioVersion() ?: "-"),
+            tr("켜진 지", "Up for") to fmtDur(up),
         )
     }
 
@@ -260,9 +260,9 @@ object DeviceInfo {
 
     fun features(c: Context): List<String> {
         val pm = c.packageManager
-        val f = listOf(PackageManager.FEATURE_NFC to "NFC", PackageManager.FEATURE_BLUETOOTH_LE to "블루투스 LE", PackageManager.FEATURE_WIFI_DIRECT to "Wi-Fi Direct",
-            PackageManager.FEATURE_FINGERPRINT to "지문", PackageManager.FEATURE_VULKAN_HARDWARE_VERSION to "Vulkan", "android.hardware.uwb" to "UWB",
-            PackageManager.FEATURE_CAMERA_AR to "AR 카메라", "android.software.vulkan.deqp.level" to "Vulkan dEQP", PackageManager.FEATURE_TELEPHONY_EUICC to "eSIM")
+        val f = listOf(PackageManager.FEATURE_NFC to "NFC", PackageManager.FEATURE_BLUETOOTH_LE to tr("블루투스 LE", "Bluetooth LE"), PackageManager.FEATURE_WIFI_DIRECT to "Wi-Fi Direct",
+            PackageManager.FEATURE_FINGERPRINT to tr("지문", "Fingerprint"), PackageManager.FEATURE_VULKAN_HARDWARE_VERSION to "Vulkan", "android.hardware.uwb" to "UWB",
+            PackageManager.FEATURE_CAMERA_AR to tr("AR 카메라", "AR camera"), "android.software.vulkan.deqp.level" to "Vulkan dEQP", PackageManager.FEATURE_TELEPHONY_EUICC to "eSIM")
         return f.filter { pm.hasSystemFeature(it.first) }.map { it.second }
     }
 }

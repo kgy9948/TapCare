@@ -134,8 +134,9 @@ object Widget {
     } catch (_: Exception) { false }
 
     /** 위젯이 있을 때만 그림 (15분 기록 · 화면 켜짐 · 앱 열 때 · 시스템 갱신 30분) */
-    fun update(c: Context) {
+    fun update(app: Context) {
         try {
+            val c = Lang.wrap(app)   // 위젯 글도 앱에서 고른 언어로
             val m = AppWidgetManager.getInstance(c) ?: return
             val ids = m.getAppWidgetIds(ComponentName(c, NowWidget::class.java)); if (ids.isEmpty()) return
             val b = Bat.read(c); val mem = Mem.read(c)
